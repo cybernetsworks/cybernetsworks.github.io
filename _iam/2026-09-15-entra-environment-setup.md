@@ -18,34 +18,20 @@ For Wire Finance, that begins with establishing an organisational tenant and con
 
 The first requirement was a dedicated Microsoft organisational tenant for Wire Finance.
 
-During the setup process, I used Microsoft Partner Center's Value Added Reseller enrolment route and the Microsoft 365 E5 product page (This gave me access to an extendable one month free trial).
+During the setup process, I used the Microsoft 365 E5 free license which i will explain how to obtain below.
 
-These were the Microsoft entry points involved:
-
-- [Microsoft Partner Center enrolment](https://partner.microsoft.com/en-us/dashboard/account/exp/enrollment/welcome?cloudInstance=Global&accountProgram=valueaddedreseller)
-- [Microsoft 365 E5 product page](https://www.microsoft.com/microsoft-365/business/office-365-enterprise-e5-business-software?activetab=pivot%3aoverviewtab)
-
-The objective was to establish an independent organisational environment where Wire Finance could manage its identities, groups, administrative roles, endpoints, and security controls.
-
-This separation matters.
-
-We don't want to mix organisational identities and security configurations with a personal Microsoft environment.
-
-With the organisational tenant established, we now had the foundation on which to build the Wire Finance identity infrastructure.
-
-However, having a tenant was only the first requirement.
-
-We also needed the licensing capabilities to support the security controls planned in our IAM design.
-
-### Establishing Microsoft 365 E5 Licensing
-
-Wire Finance uses **Microsoft 365 E5**, with 25 licensed seats available for the environment.
-
-I verified that the Microsoft 365 E5 subscription was active in the Microsoft 365 admin center.
+- Create a new email account if your email account is already associated with microsoft in one way. For this, i am created a new gmail account.
+- Follow this link to create a free office 365 trial [Microsoft 365 E5 product page](https://www.microsoft.com/microsoft-365/business/office-365-enterprise-e5-business-software?activetab=pivot%3aoverviewtab)
+- Once account is created and you have setup your authentication, navigate to marketplace on your dashboard
+- Select all products
+- Search for *Microsoft 365 E5*
+- Click *Details*
+- Select *Microsoft 365 E5 (Trial)* and click *Start free trial*
+- Navigate back to all products and confirm the E5 license is added and active.
 
 ![Microsoft 365 E5 subscription]({{ '/assets/images/active-directory/e5-active-subscription.png' | relative_url }})
 
-One of the reasons for selecting E5 was its inclusion of **Microsoft Entra ID P2** capabilities.
+One of the reasons for selecting E5 is because it include **Microsoft Entra ID P2** capabilities.
 
 These support advanced identity security features such as:
 
@@ -56,13 +42,20 @@ These support advanced identity security features such as:
 
 These capabilities are important because our IAM design includes stronger authentication, identity risk management, and controlled administrative access.
 
-But there is an important distinction:
-
 **Having these capabilities available does not mean they are already configured or protecting the environment.**
 
-At this stage, we were establishing the foundation.
+At this stage, we are establishing the foundation.
 
 The actual policies, administrative permissions, and security controls will be implemented and validated as the project progresses.
+
+**Important:** Remember to cancel the trial when it expires. 
+
+With the organisational tenant established, we now have the foundation on which to build the Wire Finance identity infrastructure.
+
+However, having a tenant is only the first requirement.
+
+We also needed the licensing capabilities to support the security controls planned in our IAM design.
+
 
 ### The Initial Administrative Account
 
@@ -118,19 +111,6 @@ It means we have confirmed that the platform can support the identity controls w
 Microsoft regularly updates the layout and navigation of its administrative portals.
 
 Menus, settings, and available options may change over time.
-
-Throughout this project, we'll focus on four things:
-
-- What we are configuring
-- Why the configuration is required
-- What result we expect
-- How we validate that result
-
-Where portal navigation was recorded during implementation, we'll include those paths to help readers follow along.
-
-Screenshots will provide supporting evidence of the environment at different stages.
-
-The aim is not simply to reproduce clicks, but to understand the purpose and outcome of each configuration.
 
 ### The Foundation Is Established
 
