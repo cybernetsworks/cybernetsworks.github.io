@@ -3,8 +3,8 @@ layout: lesson
 title: "Building Our First Windows 11 Virtual Machine"
 series: wire-finance
 parent: endpoint-device-management-implementation
-order: 1
-description: "Building the first Wire Finance Windows 11 Pro virtual workstation in Oracle VirtualBox and preparing it for Windows Autopilot."
+order: 6
+description: 
 ---
 
 We have designed our corporate device provisioning model.

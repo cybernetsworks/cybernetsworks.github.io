@@ -4,7 +4,7 @@ title: "Windows Autopilot Deployment Profile"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 4
-description: "Create Wire Finance's user-driven Windows Autopilot deployment profile, configure the Microsoft Entra join experience, and target corporate devices before building the first VM."
+description:
 ---
 
 Our Enrollment Status Page is ready. It will show setup progress and control when an employee can use a newly provisioned Windows device.

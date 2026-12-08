@@ -4,7 +4,7 @@ title: "Windows Autopilot Registration and Troubleshooting"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 7
-description: "Use a clear, verified PowerShell procedure to register the Wire Finance Windows 11 VM with Autopilot, apply its CORPORATE Group Tag, verify dynamic membership and profile assignment, and resolve common registration errors."
+description: 
 ---
 
 Our Windows 11 Pro virtual machine, `WF-LT-001`, is ready at the first **Out-of-Box Experience (OOBE)** region screen. In earlier lessons, we prepared the Intune enrollment settings, corporate Enrollment Status Page, Autopilot deployment profile and application assignments.

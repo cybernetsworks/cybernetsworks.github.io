@@ -4,7 +4,7 @@ title: "Intune Administrative Access and RBAC"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 1
-description: "Create and verify Wire Finance's custom Microsoft Intune endpoint-administrator role, document its limited permission set, and scope the pilot assignment before enrolling the first Windows device."
+description: 
 ---
 
 Our identity foundation is in place, and we have established that **an employee's job title is not an administrative permission**.

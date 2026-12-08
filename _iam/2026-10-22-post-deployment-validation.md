@@ -4,7 +4,7 @@ title: "Post-Deployment Validation"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 9
-description: "Validate Wire Finance's first Autopilot pilot using real Intune, Autopilot, application and Windows evidence, and identify the remaining checks before endpoint hardening."
+description:
 ---
 
 Olivia Carter's first Windows Autopilot deployment reached the Windows desktop. Company Portal opened, recognised her device, and reported that it could access company resources. The next job is to prove that **the device, user, management platform and applications agree**.
