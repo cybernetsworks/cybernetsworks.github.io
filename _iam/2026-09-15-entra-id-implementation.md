@@ -11,13 +11,15 @@ children_heading: "Explore the Entra ID Implementation"
 description: "The identity design is complete. Now we turn those decisions into a working Microsoft Entra ID environment for Wire Finance."
 ---
 
-Up to this point, Wire Finance has mostly existed as a **design**.
+Up to this point, Wire Finance has mostly existed as a **design.**
 
-We have defined the organisation, established identity types and naming conventions, and designed how access should be organised.
+We have defined our organisation, established identity types and naming conventions, and designed how access should be organised.
 
 We have separated standard, privileged, and emergency access.
 
 We have also established how identities should be managed when employees join, change responsibilities, and eventually leave.
+
+So far, we have been making decisions about how our identity environment should operate. We have not yet translated those decisions into actual configurations.
 
 Now comes the part where those decisions have to survive contact with a real environment.
 
@@ -27,11 +29,13 @@ Now comes the part where those decisions have to survive contact with a real env
 
 A good identity design tells us what the environment **should** look like.
 
-Implementation tells us whether we can actually make it work.
+Implementation allows us to put that design into practice, while validation helps us determine whether it works as intended.
 
-Wire Finance will now begin translating its IAM model into Microsoft Entra ID.
+We will now begin translating our Wire Finance IAM model into Microsoft Entra ID.
 
-That means the decisions we made earlier will start becoming real objects and configurations:
+Throughout this phase, the decisions we made earlier will gradually become real objects, configurations, and security controls.
+
+**Our implementation will follow this progression:**
 
 ```text
 Identity Design
@@ -55,58 +59,60 @@ The goal is not simply to click through a portal until accounts and groups appea
 
 Every implementation decision should trace back to something we have already designed.
 
-If we create a user, we should know what type of identity it represents.
+When we create a user, we should understand what type of identity it represents.
 
-If we create a group, we should know what business purpose that group serves.
+When we create a group, we should understand what business purpose it serves.
 
-If we assign an administrative role, we should understand why that level of access is required.
+When we assign an administrative role, we should understand why that level of access is required.
 
-And if we configure an authentication control, we should know what risk it is intended to reduce.
+And when we configure an authentication control, we should understand what risk it is intended to reduce.
 
-That connection between **design and implementation** is what turns a collection of lab exercises into something much closer to a real organisational environment.
+That connection between **design and implementation** is what turns a collection of lab exercises into something much closer to a real organisational deployment.
 
 ### Building the Wire Finance Identity Foundation
 
-The Entra ID implementation will be built in stages.
+We will build our Microsoft Entra ID environment in stages.
 
-We will begin by establishing the Microsoft environment and reviewing its starting configuration.
+We will begin by preparing our Microsoft environment and reviewing its starting configuration.
 
-From there, we will implement the group structure, workforce identities, administrative permissions, and security controls needed to support our identity model.
+Once that foundation is established, we will create our group structure before introducing workforce identities. We will then move towards administrative permissions, authentication, and the access controls needed to support our identity model.
 
-Each stage will build on the one before it.
+Each stage will build on the one before it, allowing us to understand not only what we are configuring but also how it fits into the wider environment.
 
-And throughout the process, we will keep asking the same question:
+Throughout the implementation, we will keep asking the same question:
 
 **Does what we are building still match the design?**
 
 That matters because implementation has a habit of introducing shortcuts.
 
-A temporary permission becomes permanent.
+- A temporary permission becomes permanent.
 
-A test account gets forgotten.
+- A test account gets forgotten.
 
-An administrator receives more access than originally intended.
+- An administrator receives more access than originally intended.
 
-A naming convention gets ignored because creating one object manually seems harmless.
+- A naming convention gets ignored because creating one object manually seems harmless.
 
-Those small decisions are exactly how clean designs become messy environments.
+These small decisions are exactly how well-designed environments become difficult to manage and secure.
 
-Wire Finance gives us the opportunity to do something different:
+As we build Wire Finance, we will take a more deliberate approach. We will validate our configurations at appropriate stages, investigate unexpected behaviour, and document what we learn along the way.
 
-**Build deliberately, validate what we configure, and document what actually happens.**
+We should not assume that a configuration works simply because the portal allows us to save it.
+
+**A configured control is not necessarily a validated control.**
 
 ### The First Step
 
-Before we create users, groups, roles, or authentication policies, we need somewhere controlled to build them.
+Before we begin creating users, groups, assigning roles, or configuring authentication policies, we need a suitable environment in which to implement our identity design.
 
-That means preparing the Microsoft Entra ID environment and understanding the foundation we are about to work with.
+This means preparing our Microsoft Entra ID environment, understanding its starting configuration, and establishing the foundation on which our subsequent implementations will depend.
 
-The first implementation question is therefore not:
+Our first implementation question is therefore not:
 
 **Who should we create first?**
 
 It is:
 
-**What does the Wire Finance environment need before we start creating anything inside it?**
+**What does our Wire Finance environment need before we start building within it?**
 
-That's where our implementation journey begins.
+In the next stage, we will prepare our Microsoft environment and begin establishing that foundation.

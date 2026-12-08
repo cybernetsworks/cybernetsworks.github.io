@@ -9,23 +9,31 @@ description: "Create and validate Wire Finance's first eight Microsoft Entra wor
 
 Having a well-designed identity and group model is one thing. Giving real employees identities that follow it is another.
 
-We had already defined our workforce attributes and group rules, but when we reached the first employee-device onboarding checkpoint, we found a missing prerequisite: **our pilot users had not yet been created**.
+In the previous stage, we established our initial foundation of 24 security groups, including the dynamic membership rules that will organise our workforce.
 
-Rather than create only Olivia Carter, our first intended endpoint user, I decided to build **all eight standard pilot accounts**. That would let us test the same identity standard across IT, HR, Finance, Operations and Sales before proceeding.
+We now need to introduce the employees whose identity attributes will determine those memberships.
 
-This page records what I actually configured, including the small details I nearly missed.
+Although Wire Finance has a designed workforce of 25 employees, we will begin our implementation with eight employees representing different departments and responsibilities across the organisation.
 
-### 1. Find the right place to create a user
+This gives us a manageable population through which we can validate our identity standards, dynamic group memberships, and licensing model.
 
-I opened the [Microsoft Entra admin center](https://entra.microsoft.com/) and followed:
+From these eight employees, we will select **Olivia Carter as our initial pilot user.**
 
-**Identity → Users → All users → New user → Create new user**
+The remaining seven employees will form part of our standard workforce without participating in the initial pilot.
 
-The wizard had four stages:
+This distinction is important because introducing employees into our directory and selecting employees for a controlled deployment are two separate activities.
+
+### 1. Creating Our Workforce Identities
+
+Open the [Microsoft Entra admin center](https://entra.microsoft.com/) and navigate to:
+
+**Users → All users → New user → Create new user**
+
+The user creation wizard consists of four stages:
 
 `Basics → Properties → Assignments → Review + create`
 
-Under **Basics**, I supplied the user's sign-in name, display name and initial password settings.
+Under **Basics**, we will define the user's sign-in name, display name, and initial password settings.
 
 | Field | Wire Finance setting |
 |---|---|
@@ -35,23 +43,31 @@ Under **Basics**, I supplied the user's sign-in name, display name and initial p
 | Password | **Auto-generate password** selected |
 | Account enabled | **Yes** — checked |
 
-We used the tenant's existing `onmicrosoft.com` domain for the lab. The custom company domain is a **future target**, not something we had already configured.
+As established during our tenant review, we will use our tenant's existing `onmicrosoft.com` domain for this deployment.
 
-![Initial Microsoft Entra user creation screen]({{ '/assets/images/entra-id-implementation/user-creation-basics-initial.png' | relative_url }})
+Our intended custom company domain remains a future implementation activity.
+
+![Initial Microsoft Entra user creation screen]({{ '/assets/images/active-directory/user-creation-basics-initial.png' | relative_url }})
 
 *Figure: The initial Basics screen. This is an in-progress screenshot, not the completed account: I had entered `jordan.lee`, but the display name still needed to be corrected from `Jordan` to `Jordan Lee`.*
 
-That was our first practical reminder to check **both** the login name and the display name before saving.
+This is a useful reminder to check both the sign-in name and the display name before creating an account.
 
-I also confirmed that **Account enabled** needed to remain checked for active employees. We would use disabled accounts only for a deliberate pre-staging, leaver or security scenario.
+Ensure that **Account enabled** remains checked for our active employees.
 
-### 2. Populate the attributes our groups depend on
+We would disable an account only where there is a deliberate operational or security requirement, such as pre-staging an identity before an employee's start date, processing a leaver, or responding to a security incident.
 
-On the **Properties** tab, I entered the standard identity data.
+The automatically generated password is a temporary credential and must be handled securely. We will explore the initial authentication experience when we reach our pilot user's device onboarding.
 
-These values weren't decorative: the dynamic group model depends on them being consistent.
+### 2. Populate the Attributes Our Groups Depend On
 
-For Olivia, the example was:
+Move to the **Properties** tab.
+
+Here, we will populate the identity attributes established in our IAM design.
+
+These values are not simply directory profile information. Several of them directly influence the dynamic membership rules we configured in the previous stage.
+
+Using Olivia Carter as an example, her identity properties will be:
 
 | Property | Value |
 |---|---|
@@ -65,21 +81,27 @@ For Olivia, the example was:
 | User type | `Member` |
 | Account enabled | `Yes` |
 
-**Exact wording matters.**
+**Attribute consistency matters.**
 
-`Finance Analyst` and `Financial Analyst` may sound interchangeable, but an exact-match dynamic membership rule does not treat them as the same value.
+Finance Analyst and Financial Analyst may sound interchangeable, but our dynamic membership rules will not treat them as the same value.
 
-The same applies to `Wire Finance` versus `Wire Financials`.
+The same applies to Wire Finance and Wire Financials.
 
-#### The employee ID we added during implementation
+An incorrect attribute could prevent an employee from becoming a member of the intended department or role group.
 
-I noticed the **Employee ID** field while filling in the employee properties.
+This is why maintaining accurate identity data is an important part of access management.
 
-We had a user naming standard, but not yet a permanent workforce identifier, so we adopted:
+**Establishing Our Employee Identifiers**
+
+Alongside our user naming convention, we have established a permanent workforce identification standard:
 
 `WF-EMP-###`
 
-This is a unique, permanent identifier. It must not be reused after an employee leaves, and it must not change when their name, department or job title changes.
+Unlike an employee's name, department, or job title, this identifier should remain consistent throughout their employment lifecycle.
+
+Each employee receives a unique identifier that must not be reassigned to another employee after they leave.
+
+We will use the following records when creating our initial eight workforce identities:
 
 | Employee ID | Employee | Department | Exact job title |
 |---|---|---|---|
@@ -92,19 +114,56 @@ This is a unique, permanent identifier. It must not be reused after an employee 
 | `WF-EMP-007` | Ethan Brooks | Operations | Operations Specialist |
 | `WF-EMP-008` | Noah Williams | Sales | Sales Representative |
 
-![Microsoft Entra employment identity fields]({{ '/assets/images/entra-id-implementation/user-creation-employment-fields.png' | relative_url }})
+![Microsoft Entra employment identity fields]({{ '/assets/images/active-directory/user-creation-employment-fields.png' | relative_url }})
 
-*Figure: The Properties area where Employee ID, Employee type, hire date, office location and manager are entered. The screenshot shows the fields before their values were populated.*
+*Figure: The Properties area containing employment-related fields, including Employee ID, Employee type, hire date, office location, and manager.*
 
-I set **Employee type = Employee** for all eight.
+Set **Employee type = Employee** for all eight workforce identities.
 
-I deliberately left **hire date and manager** blank rather than fabricate HR records or reporting lines we hadn't approved.
+For now, we will leave hire date and manager blank because we have not established the corresponding HR records or reporting relationships.
 
-The employee ID and type were added alongside the core company, department and role attributes.
+In a real organisation, these values would normally come from an authoritative workforce data source rather than being invented by an identity administrator.
 
-### 3. Assign the pilot group, not administrative permissions
+### 3. Assign Pilot Membership Without Granting Administrative Permissions
 
-On **Assignments**, we used:
+Move to the **Assignments** tab.
+
+In our previous implementation stage, we established **SG-PILOT-IDENTITY** as an Assigned security group.
+
+Unlike our dynamic workforce groups, this group requires deliberate membership assignment.
+
+Before adding anyone, we need to consider its purpose.
+
+**Defining Our Initial Pilot Scope**
+
+A pilot allows us to introduce new configurations to a controlled population before expanding them across the organisation.
+
+By limiting the initial scope, we can observe authentication behaviour, evaluate policy effectiveness, investigate unexpected issues, and reduce the impact of configuration mistakes.
+
+For Wire Finance, we will use Olivia Carter as our initial pilot user.
+
+She will represent a standard business employee who needs to access organisational resources from a corporate-managed device without requiring administrative privileges.
+
+Our initial population will therefore be organised as follows:
+
+
+Initial Wire Finance Workforce
+           (8 Employees)
+                 │
+        ┌────────┴────────┐
+        ↓                 ↓
+   Pilot User       Outside Pilot Scope
+   Olivia Carter       7 Employees
+
+The other seven employees will still receive their standard workforce identities, appropriate dynamic memberships, and Microsoft 365 E5 licensing.
+
+They will not receive configurations solely through SG-PILOT-IDENTITY unless we deliberately expand the pilot later.
+
+**Being part of our initial workforce does not automatically make someone a pilot user.**
+
+**Configure User Assignments**
+
+Use the following assignment settings when creating the eight employees:
 
 | Assignment field | Selection |
 |---|---|
@@ -114,46 +173,92 @@ On **Assignments**, we used:
 
 `SG-PILOT-IDENTITY` is an **Assigned** security group.
 
-It would not gain members automatically, so I selected it during the user-creation process for each of the eight employees.
+For Olivia, select SG-PILOT-IDENTITY under Groups.
 
-I did **not** manually add users to `SG-BASE-ALL-STAFF`, `SG-DEPT-*` or `SG-ROLE-*`.
+For the remaining seven employees, leave group assignments empty during user creation.
 
-Those groups were designed to evaluate the user's trusted attributes dynamically. Manually trying to reproduce dynamic memberships would hide mistakes in our rules or attributes.
+Do not attempt to manually assign users to:
 
-Also, **Jordan, Alex, Taylor and Casey received no Entra administrative role through their everyday employee accounts**.
+- SG-BASE-ALL-STAFF
 
-Our separate `adm-*` privileged identities and PIM controls are later implementation work, not something to simulate by giving standard accounts elevated access.
+- SG-DEPT-*
 
-After checking **Review + create**, I repeated the process until all eight accounts existed.
+- SG-ROLE-*
 
-### 4. Fix a licensing prerequisite: Usage location
+These groups use dynamic membership rules and will evaluate the attributes we have configured.
 
-The next important detail appeared **after** account creation.
+If the expected membership does not appear, we need to investigate the identity attributes or membership rules rather than bypassing our design.
 
-Before group-based licensing, we needed the employees' **Usage location**, not merely a postal country field.
+It is equally important that Jordan, Alex, Taylor, and Casey receive **no administrative roles through their standard employee identities**.
 
-I updated all eight accounts to use the same location values.
+Their job titles describe their organisational responsibilities; they do not automatically justify elevated directory permissions.
 
-To reproduce this, go to **Microsoft Entra admin center → Identity → Users → All users** and edit the users' properties (in bulk where the portal offers **Edit properties**, or individually):
+Our separate adm-* privileged identities and Privileged Identity Management controls will be implemented later.
+
+Select **Review + create**, inspect the configuration, and create the user.
+
+Repeat the process until all eight workforce identities have been established.
+
+### 4. Prepare Our Users for Licensing
+
+Having created our workforce identities, we now need to prepare them for Microsoft 365 service licensing.
+
+An important attribute at this stage is **Usage location**.
+
+Navigate to:
+
+Entra ID
+   ↓
+Users
+   ↓
+All users
+   ↓
+Select user
+   ↓
+Edit properties
+
+Review and configure the following values for all eight employees:
 
 | Property | Selected value |
 |---|---|
 | Usage location | **United Kingdom** (`GB`) |
 | Country or region | **United Kingdom** |
 
-These are separate fields.
+Where bulk editing is available, we can update the relevant users together.
 
-Usage location affects service licensing eligibility. Country or region is useful profile information, but **it is not a substitute for Usage location**.
+Otherwise, configure each identity individually.
 
-We left unnecessary address fields blank.
+Although these properties may appear similar, they serve different purposes.
 
-### 5. Assign E5 through a dedicated security group
+**Usage location** identifies the location used when determining Microsoft service availability and licensing eligibility.
 
-We could have assigned Microsoft 365 E5 individually eight times.
+Country or region is part of the user's profile information.
 
-Instead, we created a group so that **licensing is separate from pilot participation**.
+Configuring the country or region field is not a substitute for configuring Usage location.
 
-In **Entra admin center → Identity → Groups → All groups → New group**, I created:
+We will leave unnecessary address fields blank.
+
+With these values established, our workforce identities are ready for the licensing stage.
+
+### 5. Assign Microsoft 365 E5 Through a Dedicated Security Group
+
+We could assign Microsoft 365 E5 individually to each of our eight employees.
+
+However, doing so would introduce unnecessary administrative effort and make licensing more difficult to manage consistently as our organisation grows.
+
+Instead, we will implement group-based licensing through a dedicated security group.
+
+Return to:
+
+Entra ID
+   ↓
+Groups
+   ↓
+All groups
+   ↓
+New group
+
+Create the following group:
 
 | Setting | Value |
 |---|---|
@@ -164,31 +269,87 @@ In **Entra admin center → Identity → Groups → All groups → New group**, 
 | Description | Assigns Microsoft 365 E5 licensing to approved Wire Finance standard workforce identities |
 | Members | All eight standard pilot users |
 
-Why **Assigned**, not Dynamic User?
+This brings our planned Wire Finance security group inventory from 24 to 25.
 
-We only had 25 E5 seats and wanted explicit control during the pilot.
+Why Assigned Rather Than Dynamic Membership?
 
-Converting licensing membership to a carefully validated dynamic rule is a **future production-maturity decision**, not something we had implemented yet.
+Our current subscription provides 25 Microsoft 365 E5 licence seats.
 
-For the licensing assignment, the portal route we used was the [Microsoft 365 admin center](https://admin.microsoft.com/):
+By using Assigned membership, we retain deliberate control over which identities receive a licence.
 
-**Billing → Licenses → Microsoft 365 E5 → Groups → Assign licenses**
+As our organisation grows, we could evaluate a carefully designed dynamic licensing model based on approved eligibility requirements.
 
-We assigned Microsoft 365 E5 to `SG-LICENCE-M365-E5`, leaving the E5 service plans enabled for this initial test.
+For now, explicit membership gives us a straightforward way to manage our available licensing capacity.
 
-The group now controlled the pilot users' licensing entitlement, while `SG-PILOT-IDENTITY` continued to represent their pilot participation.
+Notice that we are keeping licensing separate from pilot participation:
 
-For readers reproducing this step, Microsoft's [group-based licensing walkthrough](https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-tutorial#assign-licenses) explains the product's **Groups** assignment tab.
+SG-LICENCE-M365-E5
+        │
+        └── All 8 standard employees
+            Microsoft 365 E5 entitlement
 
-After saving, inspect the licensed users and the product's **Errors & issues** area rather than assuming that selecting **Assign** means every account received a licence successfully.
+SG-PILOT-IDENTITY
+        │
+        └── Olivia Carter
+            Controlled pilot population
 
-### 6. Verify the result instead of trusting the creation wizard
+An employee does not need to participate in a pilot to receive the Microsoft 365 services required for their everyday responsibilities.
 
-For each new identity, I returned to **Entra → Identity → Users → All users → [employee]** and reviewed **Group memberships**, **Assigned licenses** and **Assigned roles**.
+Assign the Subscription to the Group
 
-Olivia was our most useful test case.
+Open the [Microsoft 365 admin center](https://admin.microsoft.com/) and navigate to:
 
-Her identity record displayed **one assigned licence**, and our review showed all five intended Wire Finance memberships:
+Billing
+   ↓
+Licenses
+   ↓
+Microsoft 365 E5
+   ↓
+Groups
+   ↓
+Assign licenses
+
+Select SG-LICENCE-M365-E5 and assign Microsoft 365 E5.
+
+For our initial implementation, we will leave the available E5 service plans enabled.
+
+Once the assignment is complete, the licensing group becomes the mechanism through which our approved workforce identities receive their Microsoft 365 E5 entitlement.
+
+See Microsoft's [group-based licensing walkthrough](https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-tutorial#assign-licenses) for additional guidance.
+
+After saving, inspect the licensed users and the product's **Errors & issues** area.
+
+We should not assume that selecting **Assign** means every account has received its licence successfully.
+
+### 6. Validate Our Workforce Identities
+
+We have now created our eight workforce identities, configured their attributes, established our initial pilot membership, and assigned Microsoft 365 E5 through a dedicated security group.
+
+Before moving forward, we need to verify that these configurations produce the intended results.
+
+Navigate to:
+
+Entra ID
+   ↓
+Users
+   ↓
+All users
+   ↓
+Select employee
+
+For each employee, review:
+
+- Group memberships
+
+- Assigned licences
+
+- Assigned roles
+
+**Validate Olivia's Identity**
+
+As our designated pilot user, Olivia is an important validation case.
+
+Based on the attributes and assignments we have configured, we expect her to receive the following five Wire Finance security group memberships:
 
 | Group | Membership method | Result |
 |---|---|---|
@@ -198,50 +359,85 @@ Her identity record displayed **one assigned licence**, and our review showed al
 | `SG-PILOT-IDENTITY` | Assigned | Present |
 | `SG-LICENCE-M365-E5` | Assigned | Present |
 
-![Olivia identity and licence count]({{ '/assets/images/entra-id-implementation/olivia-identity-licence-overview.png' | relative_url }})
+We also expect Olivia to have one Microsoft 365 E5 licence and no administrative directory roles.
 
-*Figure: Olivia's Entra account overview. It showed six group memberships and one assigned licence. The sixth membership deserved investigation rather than being ignored.*
+![Olivia identity and licence count]({{ '/assets/images/active-directory/olivia-identity-licence-overview.png' | relative_url }})
 
-![Olivia's actual group memberships]({{ '/assets/images/entra-id-implementation/olivia-group-membership-review.png' | relative_url }})
+![Olivia's actual group memberships]({{ '/assets/images/active-directory/olivia-group-membership-review.png' | relative_url }})
 
-*Figure: Membership review showing the intended dynamic and assigned groups, alongside a separate Microsoft 365 collaboration group.*
+#### Validate an Employee Outside the Pilot
 
-#### Why did Olivia have six groups instead of five?
+Validating Olivia alone is not sufficient 
 
-The extra membership was a **Microsoft 365 group named `Wire Finance`**, with its own group email address.
+We also need to confirm that our pilot membership has not unintentionally extended to other employees.
 
-It was not one of our `SG-*` security groups.
+Using Ethan Brooks from Operations as an example, his expected security group memberships are:
 
-During the wider review, **seven pilot employees had this extra group; Casey Ng had the five intended memberships only**.
+| Group | Membership method | Result |
+|---|---|---|
+| `SG-BASE-ALL-STAFF` | Dynamic | Present |
+| `SG-DEPT-OPERATIONS-USERS` | Dynamic | Present |
+| `SG-ROLE-OPERATIONS-SPECIALIST` | Dynamic | Present |
+| `SG-LICENCE-M365-E5` | Assigned | Present |
 
-We could identify the group's type and cloud-managed source, but **not who originally created it or why**.
+Unlike Olivia, Ethan should have four intended Wire Finance security group memberships.
 
-A cloud source does not prove the group was created automatically with the tenant.
+He should still receive his Microsoft 365 E5 licence without participating in our initial pilot.
 
-We therefore did **not** delete it, add Casey simply to equalise counts, or treat it as part of the approved security-group taxonomy.
+This comparison allows us to validate the distinction between standard workforce membership and deliberately assigned pilot participation.
 
-Its ownership and associated collaboration resources remain an investigation item.
+Finally, open SG-PILOT-IDENTITY directly and inspect its Members.
 
-This gave us a useful validation rule: **check for unexpected access as well as missing access**.
+At this stage, **Olivia Carter** should be its only member.
 
-If a dynamic membership is missing in your own lab, first verify the exact `companyName`, `department`, `jobTitle`, `userType` and `accountEnabled` values.
+#### Check for unexpected access as well as missing access.
 
-Then inspect the group's **Dynamic membership rules → Validate rules** feature.
+**Troubleshooting Dynamic Membership**
 
-Group evaluation can be asynchronous, so do not immediately overwrite working rules because the membership has not appeared yet.
+If an expected dynamic membership is missing, begin by reviewing the relevant identity attributes:
 
-See [Microsoft's rule-validation instructions](https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-rule-validation).
+- companyName
 
-### What we had achieved
+- department
 
-We now had **eight enabled standard employee identities**, consistent workforce IDs and attributes, the intentional pilot membership, and Microsoft 365 E5 licensing managed separately through `SG-LICENCE-M365-E5`.
+- jobTitle
 
-Olivia's automatic Finance memberships and the five intended security-group relationships were visible in our validation evidence.
+- userType
 
-We had **not** created separate privileged `adm-*` identities or implemented PIM.
+- accountEnabled
 
-We had also **not** enabled Self-Service Password Reset. Those remained separate tasks.
+Next, inspect the group's **Dynamic membership rules** and use **Validate rules** to evaluate the relevant identity.
 
-Most importantly, we avoided signing Olivia into another computer just to prepare her account.
+Dynamic membership processing is asynchronous, so a newly created user may not appear in the expected group immediately.
 
-We wanted the first employee sign-in and initial credential experience to be tested through the actual device onboarding journey, which we'll document in the endpoint implementation chapter.
+Do not modify a correctly configured membership rule simply because processing has not yet completed.
+
+For further guidance, see [Microsoft's rule-validation instructions](https://learn.microsoft.com/en-us/entra/identity/users/groups-dynamic-rule-validation).
+
+### What We Have Established
+
+Having completed the implementation and validation checks, our expected identity foundation is:
+
+| Component | Implementation Outcome
+|---|---|---|
+| Standard workforce identities | 8 enabled employee accounts |
+| Employee identifiers | 8 unique workforce IDs |
+| Dynamic workforce memberships | Company, department, and role groups |
+| Initial pilot population | Olivia Carter |
+| Microsoft 365 E5 licensing | All 8 standard employees through group-based licensing |
+| Wire Finance security groups | 25 |
+| Administrative roles on standard accounts | None |
+
+We have established our initial workforce, but several parts of our IAM design are still outstanding.
+
+We have not yet created our dedicated `adm-*` privileged identities, implemented Privileged Identity Management, or configured our planned authentication and access controls.
+
+Self-Service Password Reset also remains a separate implementation activity.
+
+For now, we will avoid signing Olivia into another computer simply to prepare her account.
+
+We want to observe her initial sign-in and authentication experience through the actual corporate device onboarding journey when we reach the endpoint implementation stage.
+
+Our standard workforce identities are now ready to support the next stage of our IAM implementation.
+
+**Next: Administrative Access — establishing dedicated privileged identities and separating everyday workforce access from administrative responsibilities.**
