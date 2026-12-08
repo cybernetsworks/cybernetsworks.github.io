@@ -12,28 +12,33 @@ Our IAM design tells us what the environment **should** look like.
 
 Now we need a working Microsoft environment that can support those decisions.
 
-For Wire Finance, that begins with establishing an organisational tenant and confirming that the required identity and security capabilities are available.
+For Wire Finance, that begins with establishing a dedicated organisational tenant and confirming that the required identity and security capabilities are available.
 
 ### Setting Up the Microsoft Environment
 
-The first requirement was a dedicated Microsoft organisational tenant for Wire Finance.
+Our first requirement is a dedicated Microsoft organisational tenant for Wire Finance.
 
-During the setup process, I used the Microsoft 365 E5 free license which i will explain how to obtain below.
+A tenant provides us with an isolated organisational environment in which we can manage identities, applications, access permissions, and security policies.
 
-- Create a new email account if your email account is already associated with microsoft in one way. For this, i am created a new gmail account.
-- Follow this link to create a free office 365 trial [Microsoft 365 E5 product page](https://www.microsoft.com/microsoft-365/business/office-365-enterprise-e5-business-software?activetab=pivot%3aoverviewtab)
-- Once account is created and you have setup your authentication, navigate to marketplace on your dashboard
-- Select all products
+For this deployment, we will use a Microsoft 365 E5 trial subscription. This will give us access to the identity and security capabilities required to implement our IAM design.
+
+To establish our environment, follow the steps below:
+
+- Prepare an email address for the registration process. For this deployment, I created a separate Gmail account to keep the lab environment independent of my existing Microsoft environment.
+- Visit the [Microsoft 365 E5 product page](https://www.microsoft.com/microsoft-365/business/office-365-enterprise-e5-business-software?activetab=pivot%3aoverviewtab) and begin the trial registration process.
+- Complete the organisational account registration and any required authentication setup.
+- Sign in to the Microsoft 365 admin center.
+- Navigate to Marketplace and select All products.
 - Search for *Microsoft 365 E5*
-- Click *Details*
-- Select *Microsoft 365 E5 (Trial)* and click *Start free trial*
-- Navigate back to all products and confirm the E5 license is added and active.
+- Select *Details.*
+- Locate *Microsoft 365 E5 (Trial)* and select *Start free trial*
+- Once the activation process is complete, navigate to Billing > Your products and confirm that the Microsoft 365 E5 subscription is active.
 
 ![Microsoft 365 E5 subscription]({{ '/assets/images/active-directory/e5-active-subscription.png' | relative_url }})
 
-One of the reasons for selecting E5 is because it include **Microsoft Entra ID P2** capabilities.
+One of the reasons we have selected Microsoft 365 E5 is that it includes **Microsoft Entra ID P2.**
 
-These support advanced identity security features such as:
+This gives us access to advanced identity security capabilities such as:
 
 - Conditional Access
 - Microsoft Entra ID Protection
@@ -44,30 +49,23 @@ These capabilities are important because our IAM design includes stronger authen
 
 **Having these capabilities available does not mean they are already configured or protecting the environment.**
 
-At this stage, we are establishing the foundation.
+At this stage, we are establishing the foundation. The actual policies, administrative permissions, and security controls will be implemented and validated as we progress through our deployment.
 
-The actual policies, administrative permissions, and security controls will be implemented and validated as the project progresses.
+**Important:** If you are following this deployment using a trial subscription, check its expiry date and disable recurring billing before the trial ends to avoid unexpected charges. Trial availability and the number of licences provided may vary. 
 
-**Important:** Remember to cancel the trial when it expires. 
-
-With the organisational tenant established, we now have the foundation on which to build the Wire Finance identity infrastructure.
-
-However, having a tenant is only the first requirement.
-
-We also needed the licensing capabilities to support the security controls planned in our IAM design.
-
+With our organisational tenant established and the required subscription activated, we now have a foundation on which to build the Wire Finance identity infrastructure.
 
 ### The Initial Administrative Account
 
-During tenant setup, an initial administrative account was used to establish and configure the environment.
+During the tenant registration process, we establish an initial administrative account that provides the access required to set up and manage our environment.
 
-This account was also assigned a Microsoft 365 E5 licence during the initial setup stage.
+For our deployment, this account has also been assigned a Microsoft 365 E5 licence.
 
 ![Administrative account licence assignment]({{ '/assets/images/active-directory/admin-license-assignment.png' | relative_url }})
 
-This reflects how the environment was initially established. It does not mean every administrator requires an E5 licence simply to perform administrative tasks.
+This reflects our initial environment setup. It does not mean every administrator requires a Microsoft 365 E5 licence simply to perform administrative tasks. Licensing requirements depend on the services and capabilities being used.
 
-It is also important to distinguish initial setup access from the administrative-access model we intend to operate.
+It is also important to distinguish our initial setup access from the administrative-access model we intend to operate.
 
 Earlier in our IAM design, we established that privileged access should use:
 
@@ -76,19 +74,21 @@ Earlier in our IAM design, we established that privileged access should use:
 - Privileged access groups
 - Controlled and auditable administrative access
 
-The initial administrator provides the access required to establish the environment.
+We have not implemented this administrative-access model yet.
 
-As we progress, the goal is to move towards the deliberate privileged-access model already designed for Wire Finance rather than relying on broad administrative permissions for routine operations.
+For now, our initial administrative account provides the access required to establish the environment.
+
+As we progress, we will introduce our dedicated administrative identities and implement the privileged-access model we designed for Wire Finance, rather than relying on broad administrative permissions for routine operations.
 
 ### Why Licensing Matters Before Configuration
 
 Imagine reaching the Conditional Access or Privileged Identity Management stage only to discover that the required capabilities are unavailable.
 
-We would have an identity design that the environment could not fully support.
+We would have an identity design that our environment could not fully support.
 
-That is why confirming the tenant and its licensing capabilities is an important early step.
+That is why confirming our tenant and its licensing capabilities is an important early step.
 
-For Wire Finance, the foundation looks like this:
+For Wire Finance, our foundation now looks like this:
 
 ```text
 Microsoft Organisational Tenant
@@ -104,17 +104,21 @@ Microsoft Organisational Tenant
 
 This doesn't mean the environment is fully secured.
 
-It means we have confirmed that the platform can support the identity controls we intend to introduce.
+It means we have established a platform with the licensing capabilities needed to support the identity controls we intend to introduce.
+
+We will also need to ensure that the relevant identities are appropriately licensed as we implement those controls.
 
 ### A Note About Microsoft Portals
 
 Microsoft regularly updates the layout and navigation of its administrative portals.
 
-Menus, settings, and available options may change over time.
+Menus, settings, subscription offers, and available options may change over time.
+
+If your portal looks slightly different from the screenshots provided, focus on the configuration objective rather than relying entirely on the position of a menu or button.
 
 ### The Foundation Is Established
 
-At this point, Wire Finance has:
+Having completed our environment setup, we now have:
 
 - A dedicated Microsoft organisational tenant
 - An active Microsoft 365 E5 subscription
@@ -122,9 +126,9 @@ At this point, Wire Finance has:
 - Confirmed Microsoft Entra ID P2 capability
 - An initial administrative account for environment setup
 
-We have established the foundation, but we haven't yet demonstrated that the tenant's starting configuration is suitable for our design.
+We have established our foundation, but we have not yet demonstrated that the tenant's starting configuration is suitable for our IAM design.
 
-Before building our workforce identities and access structures, we need to understand what already exists inside the environment.
+Before we begin building our workforce identities and access structures, we need to understand what already exists inside our environment.
 
 What settings are already in place?
 
@@ -132,6 +136,6 @@ Which capabilities are available?
 
 And what needs to be reviewed before we start making changes?
 
-That brings us to the next stage.
+That brings us to the next stage of our implementation.
 
 **Next: Tenant Review — establishing a verified baseline before we begin building the Wire Finance identity model.**

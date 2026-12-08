@@ -13,7 +13,7 @@ We have an organisational tenant, Microsoft 365 E5 licensing, and the identity c
 
 But having a working tenant does not mean we understand everything already configured inside it.
 
-Before creating workforce identities, groups, or administrative roles, we need to answer an important question:
+Before creating our workforce identities, groups, or assigning administrative roles, we need to answer an important question:
 
 **What already exists in this environment, and what are we about to change?**
 
@@ -39,13 +39,13 @@ The approach is simple:
 
 **Inspect first. Record what exists. Make changes only when we understand why they are needed.**
 
-For Wire Finance, the review focuses on seven areas.
+For Wire Finance, we will focus our review on seven areas. As we work through each area, we should record our observations so that we have a reference point for later implementation and validation.
 
 ### The Seven-Point Tenant Review
 
 #### 1. Tenant Identity
 
-First, confirm that we are working inside the correct Microsoft Entra tenant.
+First, we need to confirm that we are working inside the correct Microsoft Entra tenant.
 
 Open the [Microsoft Entra admin center](https://entra.microsoft.com/) and navigate to:
 
@@ -65,7 +65,7 @@ Before creating users or configuring security policies, we need to be certain th
 
 #### 2. Tenant Domain
 
-Next, review the domains associated with the tenant.
+Next, let us review the domains associated with our tenant.
 
 ```text
 Entra ID
@@ -75,7 +75,7 @@ Domain names
 
 Microsoft provides an initial `onmicrosoft.com` domain when an organisational tenant is created.
 
-Wire Finance currently uses this Microsoft-provided tenant domain for its lab identities.
+For our Wire Finance deployment, we will use this Microsoft-provided tenant domain for our lab identities.
 
 Our IAM design uses production-style names such as:
 
@@ -83,19 +83,21 @@ Our IAM design uses production-style names such as:
 olivia.carter@wirefinance.com
 ```
 
-However, `wirefinance.com` is our target naming convention, not a custom domain already configured in the lab.
+However, `wirefinance.com` represents our intended organisational domain and is not a custom domain currently configured in our lab.
 
-For now, the implemented identities use the tenant's `onmicrosoft.com` suffix.
+When we begin creating workforce identities, we will use our tenant's `onmicrosoft.com` suffix instead.
 
 **The naming principle remains the same; only the domain suffix differs.**
 
-Custom-domain integration can be addressed later without changing the identity model we have designed.
+Custom-domain integration can be addressed later without changing the identity naming principles we have established.
 
 #### 3. Licensing and Identity Capabilities
 
-Now we need to verify that the environment has the licensing required for our planned implementation.
+During environment setup, we activated our Microsoft 365 E5 subscription.
 
-In the Microsoft 365 admin center, the subscription can be reviewed through:
+We will now confirm that the environment has the licensing capabilities required for our planned implementation.
+
+Open the Microsoft 365 admin center and navigate to:
 
 ```text
 Billing
@@ -103,7 +105,7 @@ Billing
 Your products
 ```
 
-The verified Wire Finance environment has:
+For our Wire Finance deployment, we have established the following foundation:
 
 | Component | Verified State |
 |---|---|
@@ -120,15 +122,15 @@ Microsoft Entra ID P2 makes these capabilities available.
 
 However, **licensing availability and security configuration are two different things**.
 
-We have confirmed the capabilities required for the implementation. The actual controls still need to be configured and validated.
+We have the licensing capabilities required for our implementation, but the actual controls still need to be configured and validated. We will also need to ensure that the identities benefiting from these capabilities are appropriately licensed.
 
 #### 4. Security Defaults
 
-Next, check whether Security Defaults are enabled.
+Next, we need to check whether Security Defaults are enabled.
 
-Security Defaults provide Microsoft's baseline identity protections, including multifactor authentication requirements.
+Security Defaults provide Microsoft's baseline identity protections, including multifactor authentication requirements and protection against legacy authentication.
 
-The setting can be reviewed through:
+Return to the Microsoft Entra admin center and navigate to:
 
 ```text
 Entra ID
@@ -140,17 +142,19 @@ Properties
 Manage security defaults
 ```
 
-At this point, the objective is observation, not modification.
+Check and record whether Security Defaults are enabled or disabled.
 
-We need to know whether Security Defaults are already influencing authentication behaviour before introducing our own Conditional Access policies.
+At this point, our objective is observation, not modification.
 
-This is especially important because Wire Finance intends to implement more deliberate access controls later.
+We need to understand whether Security Defaults are already influencing authentication behaviour before introducing our own Conditional Access policies.
+
+This is especially important because we intend to implement more deliberate access controls later in our deployment.
 
 We should not disable or replace existing protection without understanding what will take its place.
 
 #### 5. Global Administrator Assignments
 
-Next, identify who currently holds the Global Administrator role.
+Next, we need to identify who currently holds the Global Administrator role.
 
 ```text
 Entra ID
@@ -162,23 +166,25 @@ Global Administrator
 Assignments
 ```
 
-Global Administrator is a highly privileged Microsoft Entra directory role.
+Global Administrator is a highly privileged Microsoft Entra directory role with extensive administrative permissions.
 
-During initial setup, administrative permissions are needed to establish the environment.
+During our environment setup, we used an initial administrative account to establish the tenant.
 
 But the presence of an initial administrator should not become an excuse for permanent, unrestricted administration.
 
 Our IAM design already established a separation between standard identities and dedicated privileged identities.
 
-For this review, we are interested in identifying the existing role assignments.
+For this review, we will identify and record the existing Global Administrator assignments.
 
-We are not yet implementing the final privileged-access model.
+Where eligible and active assignments are displayed separately, we should take note of that distinction.
 
-That belongs to a later stage of this chapter.
+We are not yet implementing our intended privileged-access model.
+
+That will come later in our identity implementation.
 
 #### 6. Existing Users and Groups
 
-Before adding our workforce, we also need to inspect the existing directory objects.
+Before introducing our designed group structure and workforce identities, we also need to inspect the existing directory objects.
 
 For users:
 
@@ -200,21 +206,21 @@ Groups
 All groups
 ```
 
-Here, we look for identities and groups that already exist.
+Here, we will review the identities and groups already present in our environment.
 
 Not every object in a tenant was necessarily created as part of our planned IAM structure.
 
-For example, the initial administrative account belongs to the tenant's setup history, not the standard Wire Finance workforce.
+For example, our initial administrative account belongs to the tenant's setup history, not the standard Wire Finance workforce.
 
 Likewise, an existing group should not automatically be treated as one of our designed security groups.
 
-This distinction will become important when we begin implementing company-wide, department, role, pilot, and privileged-access groups.
+This distinction will become important when we begin implementing our company-wide, department, role, pilot, and privileged-access groups.
 
 **We need to understand the objects already present before assigning new business meaning to them.**
 
 #### 7. Existing Devices
 
-Finally, check the devices associated with the tenant.
+Finally, we will check the devices associated with our tenant.
 
 ```text
 Entra ID
@@ -224,21 +230,25 @@ Devices
 All devices
 ```
 
-At this stage of the journey, our focus is still identity implementation.
+At this stage of our journey, our focus is still identity implementation.
 
 But we already know that devices will eventually become an important part of how Wire Finance evaluates trust.
 
-Before introducing Microsoft Intune and Windows Autopilot, it is useful to understand whether device identities already exist.
+Before introducing Microsoft Intune and Windows Autopilot, we need to understand whether any device identities already exist in our environment.
+
+If devices are present, record their details as part of the baseline.
 
 We are not configuring device management here.
 
-We are establishing the starting point against which later enrolment and provisioning can be validated.
+We are establishing the starting point against which our later device enrolment and provisioning activities can be validated.
 
 ### What We Established
 
-The tenant review helps separate the existing Microsoft environment from the configurations we deliberately introduce for Wire Finance.
+Having worked through the seven review areas, we now have a clearer understanding of the environment in which we will implement our IAM design.
 
-The verified foundation is:
+The tenant review helps us separate the existing Microsoft environment from the configurations we will deliberately introduce for Wire Finance.
+
+Our foundation looks like this:
 
 ```text
 Microsoft Organisational Tenant
@@ -252,7 +262,7 @@ Microsoft Entra ID P2 Available
 Identity Implementation Foundation
 ```
 
-The review also identifies the settings and objects that need to be accounted for before making changes:
+We should now have recorded our observations for:
 
 - Security Defaults
 - Existing administrative role assignments
@@ -261,15 +271,15 @@ The review also identifies the settings and objects that need to be accounted fo
 
 These are baseline observations, not instructions to change everything immediately.
 
-In particular, counts or settings observed after implementation should not be mistaken for the tenant's original starting state.
+The exact settings and number of existing objects may differ between environments. This is why it is important to record what exists in our own tenant before proceeding.
 
-The purpose is to make sure that future configuration changes can be understood and validated against a known environment.
+The purpose is to ensure that our future configuration changes can be understood and validated against a known starting environment.
 
 ### From Tenant Review to Workforce Identity Creation
 
-The tenant review itself does not create any new identities, groups, or access policies.
+Our tenant review has not introduced any new identities, groups, or access policies.
 
-It establishes the context for the changes that follow.
+Instead, it has established the context for the changes we are about to make.
 
 ```text
 Environment Setup
@@ -283,16 +293,16 @@ Workforce Identity Creation
 Access and Group Implementation
 ```
 
-Now we can move from examining the environment to building the organisation inside it.
+We can now move from examining our environment to building the organisation inside it.
 
 Earlier, we designed a 25-person workforce and established standards for identity types, naming conventions, employee identifiers, and access requirements.
 
-For the initial implementation, we selected eight employees to represent the different departments and responsibilities within Wire Finance.
+For our initial implementation, we will introduce eight employees representing different departments and responsibilities within Wire Finance.
 
-The next task is to turn those designed identities into actual Microsoft Entra user accounts.
+However, before creating those identities, we need to establish the group structures that will help us organise our workforce and manage access consistently.
 
-But creating an account is only the beginning.
+Rather than assigning access individually to each employee, we want to build an environment where access can be managed through deliberate, business-aligned group structures.
 
-We also need to establish the attributes that will eventually determine where each employee belongs and what access they should receive.
+This brings us to the next stage of our implementation.
 
-**Next: User Creation — bringing the first eight Wire Finance employees into Microsoft Entra ID.**
+**Next: Group Creation — establishing the foundation for organised and controlled access within Wire Finance.**
