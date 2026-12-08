@@ -440,4 +440,4 @@ We want to observe her initial sign-in and authentication experience through the
 
 Our standard workforce identities are now ready to support the next stage of our IAM implementation.
 
-**Next: Administrative Access — establishing dedicated privileged identities and separating everyday workforce access from administrative responsibilities.**
+**Next: Endpoint and Device Management Implementation**
