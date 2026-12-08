@@ -7,53 +7,102 @@ order: 1
 description: "Create and verify Wire Finance's custom Microsoft Intune endpoint-administrator role, document its limited permission set, and scope the pilot assignment before enrolling the first Windows device."
 ---
 
-Our eight pilot users and their security groups were now documented. We had also established that **a person's job title is not an administrative permission**.
+Our identity foundation is in place, and we have established that **an employee's job title is not an administrative permission**.
 
-Before building our first Windows endpoint, I wanted to answer a different question: **who should be able to manage it in Intune—and how much authority should they receive?**
+Before building our first Windows endpoint, we need to answer a different question:
 
-I could have performed all endpoint work with a highly privileged tenant account. That would have been easier in the short term, but it would teach us very little about operating a company safely. Instead, we created a limited **Microsoft Intune RBAC** role and assigned it to our existing endpoint-administration group.
+**Who should be able to manage our corporate devices, and how much authority should they receive?**
 
-> **Implementation note:** In the lab, I configured this role before creating our eight standard employee accounts. The privileged-access group and Windows pilot device group already existed. The website introduces workforce identities first for a clearer learning sequence, but the administrative-role configuration below is the work we actually carried out.
+We could perform all endpoint-management activities using our highly privileged tenant administrator. That might be easier during initial setup, but it is not the administrative model we want to establish for Wire Finance.
 
-### 1. Understand the four parts of Intune access
+Instead, we will begin preparing a delegated administrative-access model using **Microsoft Intune Role-Based Access Control (RBAC)**.
 
-Our design separates the role from the people receiving it and the objects they can manage:
+Our objective is to provide authorised administrators with the permissions required to perform their responsibilities without granting unrestricted control over our endpoint environment.
 
-```text
-WF-Intune-Endpoint-Admin          WHAT actions are permitted
-             +
-PAG-INTUNE-ENDPOINT-ADMIN         WHO can receive those actions
-             +
-SG-DEVICES-WINDOWS-PILOT          WHICH devices are in the pilot scope
-             +
-Default scope tag                 WHICH tagged Intune objects are visible
-```
+### 1. Understanding the Four Parts of Intune RBAC
 
-These objects are not interchangeable. In particular, `PAG-INTUNE-ENDPOINT-ADMIN` is an **Entra security group**, while `WF-Intune-Endpoint-Admin` is a **custom Intune role**, not an Entra custom directory role.
+During Group Creation, we established PAG-INTUNE-ENDPOINT-ADMIN and SG-DEVICES-WINDOWS-PILOT.
 
-We had created both security groups in our earlier group-design work. We would use a sufficiently authorized setup account to create the role; dedicated `adm-*` identities and Privileged Identity Management were **still to come**.
+However, neither group currently grants Intune administrative permissions.
+
+To establish our intended administrative-access model, we need to bring together four components:
+
+| Component | Wire Finance Configuration | Purpose |
+|---|---|---|
+| Intune role | WF-Intune-Endpoint-Admin | What actions are permitted |
+| Admin group | PAG-INTUNE-ENDPOINT-ADMIN | Who receives the permissions |
+| Scope (Groups) | SG-DEVICES-WINDOWS-PILOT | Which devices are within the intended management scope |
+| Scope tag | Default | Which tagged Intune objects are visible |
+
+These components work together, but they are not interchangeable.
+
+PAG-INTUNE-ENDPOINT-ADMIN
+        (Who administers?)
+                 │
+                 ↓
+WF-Intune-Endpoint-Admin
+        (What can they do?)
+                 │
+                 ↓
+SG-DEVICES-WINDOWS-PILOT
+        (Which devices can they manage?)
+
+Scope tag: Default
+        (Object visibility)
+
+PAG-INTUNE-ENDPOINT-ADMIN is a Microsoft Entra security group, while WF-Intune-Endpoint-Admin will be a custom Intune role.
+
+We are not creating a custom Microsoft Entra directory role for endpoint management.
+
+It is also important to distinguish our administrative population from our pilot workforce.
+
+| Group | Purpose |
+|---|---|
+| SG-PILOT-IDENTITY | Identifies Olivia Carter as our initial pilot user |
+| SG-DEVICES-WINDOWS-PILOT | Identifies devices selected for pilot management |
+| PAG-INTUNE-ENDPOINT-ADMIN | Identifies authorised endpoint administrators |
+
+Olivia remains a standard employee. Participating in our pilot does not grant her administrative permissions.
+
+For this configuration, we will continue using an appropriately authorised setup account.
+
+Our dedicated adm-* identities and Privileged Identity Management (PIM) controls will be introduced later.
 
 ### 2. Create the custom Intune role
 
-I opened the [Microsoft Intune admin center](https://intune.microsoft.com/) and followed the navigation that appeared in our tenant:
+Open the [Microsoft Intune admin center](https://intune.microsoft.com/) and navigate to:
 
-**Tenant administration → Roles → All roles → Create → Intune role**
+Tenant administration
+        ↓
+Roles
+        ↓
+All roles
+        ↓
+Create
+        ↓
+Intune role
 
-Under **Basics**, I entered:
+Under **Basics**, configure the following:
 
 | Setting | Value |
 |---|---|
 | Name | `WF-Intune-Endpoint-Admin` |
 | Description | Least-privilege endpoint administration for approved Wire Finance administrators; initially scoped to the Windows pilot population. |
-| Role type | Custom **Intune role** |
+| Role type | Custom Intune role |
 
-The description communicates the role's purpose; the actual control comes from the permission selections, not from its name.
+The description communicates what we intend the role to achieve.
 
-#### Permissions: our v1 selection
+However, its name and description do not enforce administrative restrictions. The actual permissions we select will determine what the role allows.
 
-On **Permissions**, I expanded the relevant categories and selected the capabilities recorded in our implementation notes:
+#### Configuring Our Initial Permissions
 
-| Permission category | Recorded allowed actions |
+Move to **Permissions**, and expand the relevant permission categories.
+
+For our initial role configuration, we want to support routine endpoint management, application deployment, policy administration, reporting, and selected device-support activities.
+
+Use the following permission selection as our initial configuration reference:
+
+| Permission category | Allowed actions |
 |---|---|
 | **Managed devices** | Read, Update, Set primary user, View reports |
 | **Device configurations** | Read, Create, Update, Assign, View reports |
@@ -67,80 +116,264 @@ On **Permissions**, I expanded the relevant categories and selected the capabili
 | **Organization** | Read |
 | **Remote tasks** | Sync devices, Reboot now, Collect diagnostics, Windows Defender |
 
-This allowed pilot administrators to work with configurations, deployments, reports, onboarding profiles and selected support actions without handing them every possible Intune capability.
+These permissions represent our initial role configuration, which we will refer to as version 1.
 
-**What we deliberately did not grant:** device **Wipe**, **Retire** and **Delete** actions; retrieval of LAPS or other sensitive credentials; destructive Autopilot device deletion; or permission to manage Intune RBAC roles and role assignments. The intention was also to leave other unrelated and destructive permissions off.
+Notice that we are selecting individual actions rather than enabling every permission within a category.
 
-There is a useful distinction here: **Managed devices → Update** does *not* automatically permit remote tasks such as wipe or reboot. Those are separate permissions. Likewise, **Enrollment programs → Sync device** is distinct from **Remote tasks → Sync devices**.
+For example, an endpoint administrator may need to read and update a managed device without requiring permission to wipe it.
 
-> **Evidence limit:** The original record preserves the v1 capability selections, but we did not retain a complete screenshot/export of every enabled and disabled permission toggle. This table is our implementation record, **not** a claim that we have independently rechecked the current saved role against every line. To verify a recreated role—or audit our live role—open **All roles → WF-Intune-Endpoint-Admin → Properties → Permissions** and inspect each category. Where your portal shows additional actions, leave them disabled unless you have justified them separately.
+Similarly, an administrator responsible for application deployment may need to create and assign applications without requiring control over Intune RBAC itself.
 
-Microsoft maintains an up-to-date [Intune custom-role permission reference](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/create-custom-role) explaining exactly what each action permits.
+**Permissions We Will Not Grant**
 
-On **Scope (Tags)**, I selected **`Default`**, reviewed the configuration, and created the role. No custom scope tag was introduced for this pilot.
+For our initial role, we intend to exclude:
 
-### 3. Assign the role to the Windows pilot
+- Device wipe, retire, and delete actions.
 
-Creating a role does not, by itself, give anyone its permissions. The next step was an assignment connecting our custom role to an admin group and a manageable population.
+- Retrieval of Windows LAPS passwords and other sensitive credentials.
 
-I returned to:
+- Destructive Windows Autopilot device deletion.
 
-**Tenant administration → Roles → All roles → WF-Intune-Endpoint-Admin → Assignments → Assign**
+- Administration of Intune RBAC roles and role assignments.
 
-The assignment wizard used **Basics → Admin Groups → Scope (Groups) → Scope tags → Review + create**.
+- Other unrelated or unnecessarily destructive permissions.
 
-| Wizard stage | What I entered |
+Permissions that are not required for our intended responsibilities should remain disabled.
+
+We should also understand that similarly named permissions can serve different purposes.
+
+For example, **Managed devices → Update** does not automatically grant permission to perform remote actions such as wiping or restarting a device.
+
+Likewise, **Enrollment programs → Sync device and Remote tasks → Sync devices** relate to different management operations.
+
+Refer to Microsoft's [Intune custom-role permission reference](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/create-custom-role) when reviewing unfamiliar permission actions.
+
+**Configuration note:** Our initial permission selections are recorded in the table above. However, we do not have a complete export of every enabled and disabled permission from the original role. Review the available actions carefully before saving, and do not enable additional permissions simply because they appear in the same category.
+
+Our objective is least privilege, but we will need to test the resulting permissions before concluding that the role meets that objective.
+
+**Configure the Role Scope Tag**
+
+Move to **Scope (Tags)** and select:
+
+Default
+
+We will not introduce a custom scope tag during this initial implementation.
+
+The scope tag selected here contributes to controlling the administrative visibility of the role itself.
+
+Review the configuration and select Create.
+
+At this point, we have defined our custom Intune role, but we have not yet connected its permissions to our intended administrator population.
+
+### 3. Assign the Role to Our Pilot Device Scope
+
+Creating a custom role does not automatically give anyone its permissions.
+
+We now need to establish a role assignment connecting our custom role to an administrative group and an intended management scope.
+
+Navigate to:
+
+Tenant administration
+        ↓
+Roles
+        ↓
+All roles
+        ↓
+WF-Intune-Endpoint-Admin
+        ↓
+Assignments
+        ↓
+Assign
+
+The assignment wizard will take us through the following stages:
+
+**Basics → Admin Groups → Scope (Groups) → Scope tags → Review + create**.
+
+Configure the assignment using the following values:
+
+| Wizard stage | Configuration |
 |---|---|
 | **Basics** | Name: `WF-ASSIGN-INTUNE-ENDPOINT-ADMIN-PILOT` |
 | **Description** | Assign the custom endpoint-administrator role to approved Wire Finance administrators, initially scoped to Windows pilot devices. |
 | **Admin Groups** | Include `PAG-INTUNE-ENDPOINT-ADMIN` |
 | **Scope (Groups)** | Include `SG-DEVICES-WINDOWS-PILOT` |
 | **Scope tags** | `Default` |
-| **Review + create** | Review selections, then create the assignment |
 
-![Created Intune RBAC pilot assignment]({{ '/assets/images/endpoint-management/intune-rbac-assignment-created.png' | relative_url }})
+Review the configuration and create the assignment.
 
-There are two easy mistakes to avoid. First, **Admin Groups** identifies administrators; it must not be confused with **Scope (Groups)**, which identifies the users/devices the administrators can manage. Second, this assignment does **not** automatically place new endpoints into `SG-DEVICES-WINDOWS-PILOT`. That is an **Assigned** device group, so pilot-device membership must be managed deliberately when those devices exist.
+![Created Intune RBAC pilot assignment]({{ '/assets/images/active-directory/intune-rbac-assignment-created.png' | relative_url }})
 
-Also, `SG-DEVICES-WINDOWS-PILOT` serves a different purpose from the dynamic `SG-DEVICES-AUTOPILOT-CORPORATE` group we'll use for initial provisioning. One controls a delegated management scope; the other will identify the appropriate Autopilot provisioning population.
+**Understanding the Difference Between Admin Groups and Scope Groups**
 
-### 4. Reopen and verify the saved assignment
+The **Admin Groups** selection determines which authorised identities receive the role's permissions.
 
-After creation, I reopened **`WF-ASSIGN-INTUNE-ENDPOINT-ADMIN-PILOT`** rather than assuming the wizard had saved everything correctly.
+The **Scope (Groups)** selection identifies the intended population of users or devices those administrators can manage.
 
-The original verification showed:
+For our assignment, we are using a device group.
 
-- **Admin group:** `PAG-INTUNE-ENDPOINT-ADMIN` — **Active**
-- **Scope (Groups):** `SG-DEVICES-WINDOWS-PILOT` — **Active**
-- **Scope tags:** `Default`
+This does not mean that placing a device into **SG-DEVICES-WINDOWS-PILOT** grants administrative permissions to its assigned employee.
 
-![Verified Intune RBAC pilot assignment groups and scope tag]({{ '/assets/images/endpoint-management/intune-rbac-pilot-assignment-verified.png' | relative_url }})
+It means that the device becomes part of the intended management population for this role assignment.
 
-This verifies **the configuration of the assignment**. It does **not** yet prove a named administrator can perform every approved task or is blocked from every prohibited one. We hadn't created and tested a dedicated privileged `adm-*` identity for this role.
+We should also remember that **SG-DEVICES-WINDOWS-PILOT** is an Assigned security group.
 
-That distinction matters because Intune permissions may be cumulative across different assignments. A user with a broader Microsoft Entra administrator role or another Intune assignment could have more power than this custom role alone suggests. Similarly, **`Default` is a visibility tag, not a complete security boundary**.
+Creating this Intune role assignment does not automatically populate the group.
 
-Microsoft's [Intune RBAC assignment guidance](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/assign-role) and [scope-tag documentation](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/scope-tags) explain these limits.
+We have not yet built or enrolled Olivia's Windows device, so its intended pilot membership will be established later.
 
-### 5. Our checkpoint before enrollment
+**Pilot Management Versus Autopilot Provisioning**
 
-We had now created:
+During our group implementation, we also created:
 
-```text
+SG-DEVICES-AUTOPILOT-CORPORATE
+
+Although both groups relate to Windows devices, their purposes are different
+
+| Group | Purpose | Membership |
+|---|---|---|
+| SG-DEVICES-AUTOPILOT-CORPORATE | Identify devices intended for corporate Autopilot provisioning | Dynamic Device |
+| SG-DEVICES-WINDOWS-PILOT | Identify devices deliberately selected for pilot management | Assigned |
+
+When we register our first Windows device with the CORPORATE Group Tag, it should qualify for the corporate Autopilot group.
+
+Its pilot management membership, however, will need to be established separately.
+
+We will validate these relationships when the device actually exists.
+
+### 4. Verify the Saved Role and Assignment
+
+Having created our custom role and its assignment, we need to confirm that the saved configuration reflects our intended design.
+
+Return to:
+
+Tenant administration
+        ↓
+Roles
+        ↓
+All roles
+        ↓
+WF-Intune-Endpoint-Admin
+
+Open **Properties → Permissions** and review the saved permission selections against our initial configuration table.
+
+Next, navigate to **Assignments** and open:
+
+**WF-ASSIGN-INTUNE-ENDPOINT-ADMIN-PILOT**
+
+Our expected assignment configuration is:
+
+| Component | Expected Configuration |
+|---|---|
+| Admin group | PAG-INTUNE-ENDPOINT-ADMIN |
+| Admin group assignment status | Active |
+| Scope (Groups) | SG-DEVICES-WINDOWS-PILOT |
+| Scope group assignment status | Active |
+| Scope tags | Default|
+
+![Verified Intune RBAC pilot assignment groups and scope tag]({{ '/assets/images/active-directory/intune-rbac-pilot-assignment-verified.png' | relative_url }})
+
+The assignment verification confirms that our intended groups and scope tag have been associated with the custom role.
+
+However, an Active assignment does not prove that our delegated administrative-access model is fully operational.
+
+We have not yet created and tested a dedicated privileged identity for this role, nor have we introduced the devices that will form its intended management population.
+
+**Understanding Effective Administrative Permissions**
+
+An administrator's effective permissions may be influenced by more than one role assignment.
+
+For example, an identity that receives our custom Intune role but also holds a broader Microsoft Entra administrative role may have permissions beyond those defined in our custom configuration.
+
+Similarly, updating a policy that uses a shared scope tag may have consequences beyond an individual pilot device if that policy already has wider assignments.
+
+This is why our Default scope tag should not be treated as proof of complete administrative isolation.
+
+When we reach effective permission testing, we will need to consider:
+
+- The administrator's Microsoft Entra roles.
+
+- All applicable Intune role assignments.
+
+- Scope group membership.
+
+- Scope tags and object visibility.
+
+- Existing policy and application assignments.
+
+For additional guidance, see Microsoft's [Intune RBAC assignment documentation](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/assign-role) and [scope-tag documentation](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/scope-tags).
+
+**Verifying a role assignment is not the same as validating an administrator's effective permissions.**
+
+### 5. Introduce Intune Administrative Accountability
+
+During Identity Foundation Validation, we explored Microsoft Entra audit logs and how they can help us investigate directory changes.
+
+Now that we have performed administrative activities within Intune, we have another source of audit evidence to consider.
+
+Navigate to:
+
+Tenant administration
+        ↓
+Audit logs
+
+As a practical exercise, look for the administrative activity associated with creating our custom role or its assignment.
+
+Where the relevant event is available, examine:
+
+- The activity performed.
+
+- The administrator who initiated it.
+
+- The affected Intune resource.
+
+- The date and time.
+
+- The operation result.
+
+Microsoft Entra audit logs and Microsoft Intune audit logs provide visibility into different administrative activities.
+
+As our environment grows, we will use both sources to help investigate configuration changes and troubleshoot unexpected behaviour.
+
+For now, this is a native audit-log investigation. Centralised monitoring and longer-term log collection will be introduced during our security operations implementation.
+
+Our Checkpoint Before Enrolment
+
+We have now established the initial Intune administrative-access configuration.
+
 Custom Intune role
-  WF-Intune-Endpoint-Admin
-           ↓
+WF-Intune-Endpoint-Admin
+            ↓
 Pilot role assignment
-  WF-ASSIGN-INTUNE-ENDPOINT-ADMIN-PILOT
-           ↓
-Admin group              Scope group
-  PAG-INTUNE-...           SG-DEVICES-WINDOWS-PILOT
-           ↓
-Scope tag: Default
-```
+WF-ASSIGN-INTUNE-ENDPOINT-ADMIN-PILOT
+            │
+            ├── Admin group
+            │   PAG-INTUNE-ENDPOINT-ADMIN
+            │
+            ├── Scope group
+            │   SG-DEVICES-WINDOWS-PILOT
+            │
+            └── Scope tag
+                Default
 
-**Confirmed:** the role was created; the assignment was saved; the admin group, pilot device scope and scope tag were reopened and verified.
+Our custom role has been created, and its assignment has been reviewed to confirm that the intended groups and scope tag are configured.
 
-**Still outstanding:** an action-by-action permission recheck against the live role, a practical allowed-versus-denied test using a dedicated privileged identity, and later security governance such as PIM. The separate `WF-Defender-Security-Operator` role had **not** been created in Defender Unified RBAC.
+However, our administrative-access implementation still requires:
 
-With our administrative foundation in place, the next prerequisite is to configure **automatic Intune MDM enrollment and Microsoft Entra device-join permissions**. Only after those foundations are in place will we build the first local Windows 11 VM and test its Autopilot journey.
+- A complete action-by-action review of the saved role permissions.
+
+- Dedicated privileged identities and approved group membership.
+
+- Actual pilot devices within the management scope.
+
+- Practical testing of permitted and restricted administrative actions.
+
+- Privileged-access governance, including PIM where appropriate.
+
+We will return to these activities as the necessary identities, devices, and security controls become available.
+
+For now, we have established the administrative framework that will support our intended endpoint-management operations.
+
+Our next challenge is to determine how an employee's Windows device becomes an organisational identity in Microsoft Entra and automatically comes under Intune management.
+
+**Next: Automatic MDM Enrolment and Microsoft Entra Join — preparing our environment to accept and manage corporate Windows devices.**
