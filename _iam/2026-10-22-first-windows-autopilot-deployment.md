@@ -4,7 +4,7 @@ title: "First Windows Autopilot Deployment — Olivia Carter"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 8
-description: "Guide Olivia Carter through the first Wire Finance user-driven Autopilot sign-in, Microsoft Authenticator registration, Enrollment Status Page, and initial Company Portal and Microsoft 365 Apps checks."
+description: 
 ---
 
 We've built `WF-LT-001`, registered it with Windows Autopilot, confirmed the `CORPORATE` Group Tag, and verified that its device record shows **Profile status: Assigned** for `WF_AP_CORPORATE_USER_DRIVEN`.

@@ -4,7 +4,7 @@ title: "Enrollment Status Page Configuration"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 3
-description: "Create Wire Finance's Windows Autopilot Enrollment Status Page, configure setup progress and blocking behaviour, and assign it to our corporate Autopilot device group."
+description: 
 ---
 
 We've configured who can join Windows devices to Microsoft Entra ID and who can automatically enroll them into Intune.

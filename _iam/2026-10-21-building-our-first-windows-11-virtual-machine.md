@@ -4,7 +4,7 @@ title: "Building Our First Windows 11 Virtual Machine"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 6
-description: "Create our first Wire Finance Windows 11 Pro virtual machine in Oracle VirtualBox, document the exact hardware settings, and stop at Windows OOBE ready for Autopilot registration."
+description:
 ---
 
 We've put the cloud-side foundations in place.

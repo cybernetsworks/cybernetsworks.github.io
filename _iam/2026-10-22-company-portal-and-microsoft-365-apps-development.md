@@ -4,7 +4,7 @@ title: "Company Portal and Microsoft 365 Apps Deployment"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 5
-description: "Create Wire Finance's required Company Portal and Microsoft 365 Apps deployments, target the correct pilot groups, and update the Enrollment Status Page to block on Company Portal only."
+description: 
 ---
 
 We've prepared our enrollment settings, created `WF-ESP-CORPORATE`, and assigned our user-driven Windows Autopilot profile.
