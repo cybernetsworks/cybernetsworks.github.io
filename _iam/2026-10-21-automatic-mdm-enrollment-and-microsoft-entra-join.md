@@ -4,7 +4,7 @@ title: "Automatic MDM Enrollment and Microsoft Entra Join"
 series: wire-finance
 parent: endpoint-device-management-implementation
 order: 2
-description: "Configure the Wire Finance pilot's two enrollment prerequisites: permit selected employees to join Windows devices to Microsoft Entra ID, then automatically enroll those devices into Microsoft Intune."
+description:
 ---
 
 Our custom Intune administrator role and pilot assignment are now in place.
