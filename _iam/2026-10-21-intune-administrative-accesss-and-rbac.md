@@ -36,6 +36,7 @@ To establish our intended administrative-access model, we need to bring together
 
 These components work together, but they are not interchangeable.
 
+```
 PAG-INTUNE-ENDPOINT-ADMIN
         (Who administers?)
                  │
@@ -49,6 +50,7 @@ SG-DEVICES-WINDOWS-PILOT
 
 Scope tag: Default
         (Object visibility)
+```
 
 PAG-INTUNE-ENDPOINT-ADMIN is a Microsoft Entra security group, while WF-Intune-Endpoint-Admin will be a custom Intune role.
 
@@ -72,6 +74,7 @@ Our dedicated adm-* identities and Privileged Identity Management (PIM) controls
 
 Open the [Microsoft Intune admin center](https://intune.microsoft.com/) and navigate to:
 
+```
 Tenant administration
         ↓
 Roles
@@ -81,6 +84,7 @@ All roles
 Create
         ↓
 Intune role
+```
 
 Under **Basics**, configure the following:
 
@@ -174,6 +178,7 @@ We now need to establish a role assignment connecting our custom role to an admi
 
 Navigate to:
 
+```
 Tenant administration
         ↓
 Roles
@@ -185,6 +190,7 @@ WF-Intune-Endpoint-Admin
 Assignments
         ↓
 Assign
+```
 
 The assignment wizard will take us through the following stages:
 
@@ -247,6 +253,7 @@ Having created our custom role and its assignment, we need to confirm that the s
 
 Return to:
 
+```
 Tenant administration
         ↓
 Roles
@@ -254,6 +261,7 @@ Roles
 All roles
         ↓
 WF-Intune-Endpoint-Admin
+```
 
 Open **Properties → Permissions** and review the saved permission selections against our initial configuration table.
 
@@ -313,9 +321,11 @@ Now that we have performed administrative activities within Intune, we have anot
 
 Navigate to:
 
+```
 Tenant administration
         ↓
 Audit logs
+```
 
 As a practical exercise, look for the administrative activity associated with creating our custom role or its assignment.
 
@@ -341,6 +351,7 @@ Our Checkpoint Before Enrolment
 
 We have now established the initial Intune administrative-access configuration.
 
+```
 Custom Intune role
 WF-Intune-Endpoint-Admin
             ↓
@@ -355,6 +366,7 @@ WF-ASSIGN-INTUNE-ENDPOINT-ADMIN-PILOT
             │
             └── Scope tag
                 Default
+```
 
 Our custom role has been created, and its assignment has been reviewed to confirm that the intended groups and scope tag are configured.
 
