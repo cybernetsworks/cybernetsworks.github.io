@@ -18,7 +18,6 @@ An employee's department and role should determine their standard group membersh
 At this stage of our implementation, we will create:
 
 - 19 workforce, access, and privileged-access security groups.
-
 - Five device security groups based on our device identity and provisioning design.
 
 This will establish our initial foundation of 24 security groups.
@@ -307,15 +306,10 @@ Return to: **Entra → Identity → Groups → All groups**
 Review the groups we have created and confirm that:
 
 - All 24 planned groups are present.
-
 - Their names follow our established naming conventions.
-
 - Each group uses the intended membership type.
-
 - The saved dynamic membership rules match our design.
-
 - PAG-ENTRA-SECURITY-READER is configured as an Entra role-assignable group.
-
 - The remaining groups are not Entra role-assignable.
 
 Remember that we are validating the 24 groups introduced during this stage, not necessarily the total number of groups in the tenant. Any groups identified during our tenant review should be accounted for separately.
@@ -347,13 +341,9 @@ However, our group foundation does not yet represent a fully implemented access 
 We still need to:
 
 - Create our workforce identities.
-
 - Validate automatic group membership.
-
 - Populate the appropriate Assigned groups.
-
 - Implement licensing, policies, and resource assignments.
-
 - Establish our privileged-access controls.
 
 During User Creation, we will also introduce one additional security group:

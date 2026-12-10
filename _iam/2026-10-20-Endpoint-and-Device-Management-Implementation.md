@@ -87,15 +87,15 @@ We will build our endpoint management environment through nine implementation le
 
 | Order | Implementation lesson | What we'll do |
 |---|---|---|
-| **1** | **Intune Administrative Access and RBAC** | Create our custom endpoint-administrator role and configure its intended pilot management scope. |
-| **2** | **Automatic MDM Enrollment and Microsoft Entra Join** | Configure who can join devices to Microsoft Entra and automatically enrol them into Intune. |
-| **3** | **Enrollment Status Page Configuration** | Define the provisioning progress experience and its completion requirements. |
-| **4** | **Windows Autopilot Deployment Profile** | Establish our corporate user-driven deployment configuration. |
-| **5** | **Company Portal and Microsoft 365 Apps Deployment** | Configure application assignments and finalise the required blocking application. |
-| **6** | **Building Our First Windows 11 Virtual Machine** | Build our planned corporate endpoint in VirtualBox and prepare it for OOBE. |
-| **7** | **Windows Autopilot Registration and Troubleshooting** | Register the VM, apply the `CORPORATE` Group Tag, and investigate any issues we encounter. |
-| **8** | **First Windows Autopilot Deployment — Olivia Carter** | Prepare Olivia's temporary credentials and follow her initial sign-in, authentication setup, and corporate provisioning experience. |
-| **9** | **Post-Deployment Validation** | Verify device identity, Intune management, authentication activity, and application delivery. |
+| **1** | Intune Administrative Access and RBAC | Create our custom endpoint-administrator role and configure its intended pilot management scope. |
+| **2** | Automatic MDM Enrollment and Microsoft Entra Join | Configure who can join devices to Microsoft Entra and automatically enrol them into Intune. |
+| **3** | Enrollment Status Page Configuration | Define the provisioning progress experience and its completion requirements. |
+| **4** | Windows Autopilot Deployment Profile | Establish our corporate user-driven deployment configuration. |
+| **5** | Company Portal and Microsoft 365 Apps Deployment | Configure application assignments and finalise the required blocking application. |
+| **6** | Building Our First Windows 11 Virtual Machine | Build our planned corporate endpoint in VirtualBox and prepare it for OOBE. |
+| **7** | Windows Autopilot Registration and Troubleshooting | Register the VM, apply the `CORPORATE` Group Tag, and investigate any issues we encounter. |
+| **8** | First Windows Autopilot Deployment — Olivia Carter | Prepare Olivia's temporary credentials and follow her initial sign-in, authentication setup, and corporate provisioning experience. |
+| **9** | Post-Deployment Validation | Verify device identity, Intune management, authentication activity, and application delivery. |
 
 Each lesson will build on the configurations established in the previous stages.
 
@@ -110,15 +110,10 @@ We will identify these dependencies as we progress so that we are not attempting
 By the end of this chapter, we want to demonstrate that our first corporate device can:
 
 - Be recognised by Windows Autopilot.
-
 - Join our Microsoft Entra tenant.
-
 - Automatically enrol into Microsoft Intune.
-
 - Receive its intended configurations and required applications.
-
 - Provide Olivia with a usable corporate working environment.
-
 - Be inspected and validated through the relevant administrative portals and activity logs.
 
 We will work through the actual portal configurations, commands, screenshots, problems, and troubleshooting activities as they arise.

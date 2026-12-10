@@ -7,160 +7,309 @@ order: 3
 description: 
 ---
 
-We've configured who can join Windows devices to Microsoft Entra ID and who can automatically enroll them into Intune.
+We have configured who can join Windows devices to our Microsoft Entra tenant and who is within our automatic Intune enrolment scope.
 
-But when Olivia eventually signs in to her new workstation, how will she know whether setup is still running? And should Windows let her start working before the essential configuration has finished?
+But when Olivia eventually signs in to her new workstation, how will she know whether setup is still running?
 
-That's the job of the **Enrollment Status Page (ESP)**.
+And should Windows allow her to start working before the essential provisioning activities have finished?
 
-For Wire Finance, I created a custom profile named **`WF-ESP-CORPORATE`**. It will show provisioning progress and hold the device at setup while the required blocking work completes. We aren't building the VM or signing Olivia in yet—first, we're preparing the experience that device will receive.
+This is where the **Enrollment Status Page (ESP)** becomes important.
 
-### 1. Open the Enrollment Status Page
+The ESP provides visibility into the provisioning process and allows us to control whether users can access their devices before specified setup requirements have been completed.
 
-I signed in to the [Microsoft Intune admin center](https://intune.microsoft.com/) and followed the navigation shown in our tenant:
+For Wire Finance, we will create a custom ESP profile named WF-ESP-CORPORATE.
 
-**Devices → Device onboarding → Enrollment → Enrollment Status Page**
+We are not yet building our Windows device. We are preparing the provisioning experience it will receive when we reach deployment.
 
-Depending on the portal layout, you might first select the **Windows** tab and find **Enrollment Status Page** under **Windows Autopilot**.
+### 1. Create the Enrolment Status Page
 
-I selected **Create** to make a separate corporate profile instead of modifying the Microsoft default one.
+Open the [Microsoft Intune admin center](https://intune.microsoft.com/) and navigate to:
 
-Under **Basics**, I entered:
+```
+Devices
+   ↓
+Device onboarding
+   ↓
+Enrollment
+   ↓
+Enrollment Status Page
+```
+
+Depending on the portal layout, you may need to select the **Windows** tab and locate **Enrollment Status Page** under Windows Autopilot.
+
+Select **Create** to establish a separate corporate ESP profile rather than modifying the existing default profile.
+
+Under **Basics**, configure the following:
 
 | Field | Value |
 |---|---|
 | **Name** | `WF-ESP-CORPORATE` |
 | **Description** | Corporate Windows Autopilot Enrollment Status Page for the Wire Finance pilot. |
 
-The custom profile lets us target the correct device population without making these settings apply indiscriminately to the entire tenant.
+Creating a custom profile allows us to establish a provisioning experience for our intended corporate device population without modifying the default ESP for the entire tenant.
 
 ### 2. Configure the Provisioning Experience
 
-On **Settings**, I used the following values:
+Move to **Settings**. 
+
+Here, we need to decide what employees will see during provisioning, how long setup should be allowed to run, and what should happen if an installation fails.
+
+Configure the following settings:
 
 | ESP setting | Selection |
 |---|---|
-| **Show app and profile configuration progress** | **Yes** |
-| **Show an error when installation takes longer than specified number of minutes** | **60** |
-| **Show custom message when time limit or error occurs** | **Yes** |
-| **Turn on log collection and diagnostics page for end users** | **Yes** |
-| **Only show page to devices provisioned by out-of-box experience (OOBE)** | **Yes** |
-| **Install Windows updates (might restart the device)** | **No** |
-| **Block device use until all apps and profiles are installed** | **Yes** |
-| **Allow users to reset device if installation error occurs** | **No** |
-| **Allow users to use device if installation error occurs** | **No** |
-| **Block device use until required apps are installed if assigned to the user/device** | **All — initial setting** |
+| Show app and profile configuration progress | Yes |
+| Show an error when installation takes longer than specified number of minutes | 60 |
+| Show custom message when time limit or error occurs | Yes |
+| Turn on log collection and diagnostics page for end users | Yes |
+| Only show page to devices provisioned by out-of-box experience (OOBE) | Yes |
+| Install Windows updates (might restart the device) | No |
+| Block device use until all apps and profiles are installed | Yes |
+| Allow users to reset device if installation error occurs | No |
+| Allow users to use device if installation error occurs | No |
+| Block device use until required apps are installed if assigned to the user/device | All — initial setting |
 
-For the error message, I kept the wording shown in the portal:
+For the custom error message, retain the wording provided in the portal:
 
 > Setup could not be completed. Please try again or contact your support person for help.
 
-![Initial WF-ESP-CORPORATE settings with installation progress, 60-minute timeout, and All required apps selected]({{ '/assets/images/endpoint-management/esp-initial-all-required-apps.png' | relative_url }})
+![Initial WF-ESP-CORPORATE settings with installation progress, 60-minute timeout, and All required apps selected]({{ '/assets/images/active-directory/esp-initial-all-required-apps.png' | relative_url }})
 
-A few choices deserve explanation.
+**Understanding Our Configuration Decisions**
 
-**Progress = Yes:** Olivia should see that corporate setup is taking place instead of being left at an unexplained screen.
+**Show configuration progress — Yes**
 
-**60-minute timeout:** this is our starting limit for the pilot, not a promise that every application will finish in an hour. If setup takes too long, we'll investigate the cause rather than blindly increasing the timeout.
+Olivia should be able to see that corporate provisioning is taking place rather than being left at an unexplained setup screen.
 
-**Diagnostics = Yes:** if setup fails, we want a way to collect useful troubleshooting information.
+**Installation timeout — 60 minutes**
 
-**OOBE-only = Yes:** this keeps the ESP focused on initial device setup rather than showing the user portion to every later employee who signs in to the same computer for the first time.
+This is our initial timeout for the provisioning pilot, not a guarantee that every application will finish installing within an hour.
 
-**Windows updates during OOBE = No:** we're not adding that extra installation-and-restart stage to this first provisioning test. This does **not** disable normal Windows updating after deployment; update management is a separate future task.
+If provisioning exceeds this limit, we will investigate the underlying cause rather than immediately increasing the timeout.
 
-**No reset or bypass on error:** if the required setup fails, we don't want the employee to work around the failure by pressing past it. IT can investigate and decide the recovery action.
+**Log collection and diagnostics — Yes**
 
-### 3. Why I Started with “All” Required Apps
+If provisioning fails, we want diagnostic information to be available to support troubleshooting.
 
-The final Wire Finance design is to block on **Company Portal only**, not on every Microsoft 365 application. But at this point in our revised walkthrough, we haven't created the Company Portal app in Intune yet.
+An error message tells us that something went wrong. Diagnostic information can help us understand why.
 
-**You cannot select an Intune app that doesn't exist.**
+**OOBE-only — Yes**
 
-So I initially kept **All** in the required-app blocking selector while creating the ESP profile. After we create and assign Company Portal in **Lesson 5**, we'll return here and change:
+We want the ESP to focus on the initial device provisioning experience rather than repeatedly appearing whenever another employee signs in to the device for the first time.
+
+**Windows updates during OOBE — No**
+
+For our initial provisioning test, we will avoid introducing the additional Windows update installation and restart stage controlled by this setting.
+
+This does not disable Windows Update or guarantee that no updates occur during setup.
+
+We will establish our ongoing Windows update management configuration separately.
+
+**Allow reset or continued device use on error — No**
+
+If essential provisioning activities fail, we do not want the employee to bypass the failure and begin working on a partially provisioned device.
+
+Instead, IT should investigate the issue and determine the appropriate recovery action.
+
+### 3. Establish Our Initial Application-Blocking Configuration
+
+Our intended Wire Finance provisioning experience is to make Company Portal a blocking application without requiring the entire Microsoft 365 Apps installation to finish before Olivia can access the Windows desktop.
+
+However, we have not yet created Company Portal in Intune.
+
+We cannot select an application that does not exist.
+
+For now, retain All in the required-app blocking selector.
+
+This is an interim configuration that we will revisit during Lesson 5 — Company Portal and Microsoft 365 Apps Deployment.
+
+Once Company Portal exists in Intune, we will return to this profile and make the following adjustment:
 
 ```text
+Initial ESP configuration
 Block required apps: All
                  ↓
+Create and assign Company Portal
+                 ↓
+Finalise ESP configuration                 
 Block required apps: Selected
 Selected blocking app: Company Portal
 ```
 
-That later change is important. **Microsoft 365 Apps will still be assigned as Required**, but we won't make the full Office installation a condition for leaving ESP during our first pilot.
+Microsoft 365 Apps will still be assigned as Required, but its installation will not be an intended blocking requirement for completing ESP.
 
-Also, the blocking-app picker does **not** deploy software by itself. The app must have its own **Required** assignment to the appropriate user or device group. We'll set up those assignments in Lesson 5.
+Required Applications vs Blocking Applications
+
+These are two separate configuration decisions.
+
+| Configuration | What it determines |
+|---|---|
+| Required application assignment | Whether Intune is instructed to install an application on its targeted users or devices |
+| ESP blocking-app selection | Whether ESP must wait for an applicable required application before allowing provisioning to complete |
+
+Adding an application to the ESP blocking list does not deploy that application.
+
+Likewise, assigning an application as Required does not necessarily make it a blocking application when the ESP uses a selected blocking-app list.
+
+For our deployment, the intended outcome will be:
+
+| Configuration | What it determines | Intended ESP behaviour |
+|---|---|---|
+| Company Portal | Required | Blocking |
+| Microsoft 365 Apps | Required | Non-blocking |
+
+We will implement these application assignments and finalise the ESP configuration in Lesson 5.
+
+For now, our initial application-blocking configuration remains set to **All**.
+
+Review the ESP settings and create the profile.
 
 ### 4. Assign `WF-ESP-CORPORATE` to Our Autopilot Group
 
-### 4. Assign `WF-ESP-CORPORATE` to Our Autopilot Group
+We have now defined our corporate provisioning experience.
 
-After saving the ESP profile, I needed to make sure it targeted the correct corporate devices.
+However, creating an ESP profile does not automatically make it applicable to our intended corporate devices.
 
-**Creating the ESP settings alone isn't enough; the profile also needs an assignment.**
+We need to establish its assignment.
 
-I used this path in the [Microsoft Intune admin center](https://intune.microsoft.com/):
+Navigate to:
 
-**Devices → Device onboarding → Enrollment → Enrollment Status Page → WF-ESP-CORPORATE → Properties → Assignments → Edit**
+```
+Devices
+   ↓
+Device onboarding
+   ↓
+Enrollment
+   ↓
+Enrollment Status Page
+   ↓
+WF-ESP-CORPORATE
+   ↓
+Properties
+   ↓
+Assignments
+   ↓
+Edit
+```
 
-To reproduce the assignment:
+Configure the assignment as follows:
 
-1. Under **Enrollment Status Page**, open **`WF-ESP-CORPORATE`**.
-2. Select **Properties**, scroll to **Assignments**, and select **Edit**.
-3. Under **Included groups**, select **Add groups**.
-4. Search for and select **`SG-DEVICES-AUTOPILOT-CORPORATE`**, then confirm the selection.
-5. Check that the group appears under **Included groups** without an unintended assignment filter or exclusion.
-6. Select **Review + save**, review the changes, and select **Save**. Return to **Properties** to verify the saved assignment.
+1. Under Included groups, select Add groups.
+2. Search for and select SG-DEVICES-AUTOPILOT-CORPORATE.
+3. Confirm the group selection.
+4. Ensure that no unintended assignment filters or exclusions are configured.
+5. Select Review + save, review the configuration, and select Save.
 
-Depending on the Intune portal view, you might first open the **Windows** tab under Enrollment.
+Return to the profile's properties and confirm the saved assignment.
 
-I reopened the ESP properties and confirmed that the group appeared under **Included groups** with **Status: Active**. The scope tag remained **Default**.
+Our expected configuration is:
+
+| Assignment setting | Value |
+|---|---|
+| Included group | SG-DEVICES-AUTOPILOT-CORPORATE |
+| Assignment status | Active |
+| Assignment filter | None |
+| Excluded groups | None |
+| Scope tag | Default |
 
 ![Saved ESP assignment showing SG-DEVICES-AUTOPILOT-CORPORATE as an active included group]({{ '/assets/images/endpoint-management/esp-assignment-confirmation.png' | relative_url }})
 
-*Figure: The saved `WF-ESP-CORPORATE` assignment showing `SG-DEVICES-AUTOPILOT-CORPORATE` as Active, with no assignment filter and the Default scope tag.*
+**Why Are We Targeting This Device Group?**
 
-This is the **dynamic device group** we created earlier. Its membership rule identifies devices registered with the Autopilot Group Tag `CORPORATE`:
+During Group Creation, we established SG-DEVICES-AUTOPILOT-CORPORATE as a dynamic device security group.
+
+Its membership rule identifies devices registered with the Autopilot Group Tag CORPORATE:
 
 ```text
 (device.devicePhysicalIds -any (_ -eq "[OrderID]:CORPORATE"))
 ```
+By assigning the ESP profile to this group, we are preparing a consistent provisioning experience for devices that qualify for our corporate Autopilot population.
 
-We're assigning the **ESP profile to the group**, not directly to Olivia or to a VM that hasn't been registered yet.
+Notice that we are not assigning the ESP directly to Olivia.
 
-When we register `WF-LT-001` in Lesson 7, we'll check its group membership and policy targeting before beginning corporate Windows setup.
+Nor are we assigning it directly to a specific virtual machine that has not yet been created.
 
-The saved profile appeared in the ESP list with **priority 1**. The Intune **Default** ESP remained available as the fallback when no other applicable ESP profile takes precedence.
+Our intended relationship is:
 
-This assignment is separate from our Autopilot **deployment profile**.
+```
+WF-ESP-CORPORATE
+        ↓
+SG-DEVICES-AUTOPILOT-CORPORATE
+        ↓
+Devices with Group Tag: CORPORATE
+        ↓
+Corporate provisioning experience
+```
 
-The ESP governs setup progress and blocking; the deployment profile we'll create next governs how Windows starts its corporate onboarding journey.
+When we build and register WF-LT-001 in the upcoming lessons, we will validate its Autopilot classification and dynamic group membership.
 
-### 5. Verify What We've Prepared
+For now, we are establishing the policy targeting that the device will depend on.
 
-Before leaving Intune, I checked the configuration we could validate without having a Windows device enrolled:
+**Review the ESP Profile Priority**
 
-| Check | Result |
+Return to the Enrollment Status Page profile list.
+
+For our Wire Finance configuration, WF-ESP-CORPORATE appears with Priority 1.
+
+The existing default ESP remains available as the fallback when no applicable custom profile takes precedence.
+
+If multiple custom ESP profiles target the same device population, their priorities help determine which applicable profile is selected. Device-targeted ESP profiles also take precedence over user-targeted profiles.
+
+This is another reason why we need to consider policy targeting and priority rather than assume that every assigned configuration will apply simultaneously.
+
+### 5. Validate Our ESP Configuration
+
+Before moving forward, review the settings we can validate without having an enrolled Windows device.
+
+| Validation Check | Expected Configuration |
 |---|---|
-| Custom profile `WF-ESP-CORPORATE` | **Created** |
-| Target group | **`SG-DEVICES-AUTOPILOT-CORPORATE`** |
-| ESP profile priority | **1** |
-| Progress and diagnostics | **Enabled** |
-| Timeout | **60 minutes** |
-| Device-use blocking | **Enabled** |
-| Initial required-app blocking | **All** |
-| Final Company Portal-only blocking | **To be configured in Lesson 5** |
-| ESP shown on Olivia's device | **Not tested yet** |
+| Custom ESP profile | WF-ESP-CORPORATE |
+| Target group | SG-DEVICES-AUTOPILOT-CORPORATE |
+| Assignment status | Active |
+| Profile priority | 1 |
+| Progress visibility | Enabled |
+| Diagnostics | Enabled |
+| Timeout | 60 minutes |
+| Device-use blocking | Enabled |
+| User reset or bypass on error | Disabled |
+| Initial required-app blocking | All |
+| Final Company Portal-only blocking | Pending Lesson 5 |
+| ESP behaviour on Olivia's device | Not yet tested |
 
-One more setting appears after switching to **Selected**: **Only fail selected blocking apps in technician phase**. In our final settings this is **Yes**, but it concerns **Autopilot pre-provisioning's technician phase**, not the user-driven VM deployment we're using. We'll show that final selection when we edit the ESP in Lesson 5.
+Having confirmed these settings, we have established our initial corporate ESP profile and its intended device assignment.
 
-**The key distinction:** we have created and assigned the policy, but we haven't yet seen how it behaves on the device. That evidence comes during Olivia's actual Autopilot deployment.
+However, we still need to finalise the blocking-app selection before starting our first Autopilot deployment.
 
-### Next: Configure the Windows Autopilot Deployment Profile
+We will also need to observe the actual provisioning experience to determine whether the ESP behaves as intended.
 
-Our Enrollment Status Page is in place. Now we need to tell Windows *how* to provision the device: which join type to use, whether Olivia becomes a local administrator, and which devices should receive that configuration.
+Remember that ESP tracks supported provisioning activities. Its successful completion does not necessarily mean that every Intune policy has finished applying, that every required application is installed, or that the device is compliant.
 
-**Next: Windows Autopilot Deployment Profile — Order 4.**
+**A completed Enrolment Status Page is a provisioning milestone, not proof of a fully secured device.**
+
+### Where This Takes Us
+
+Our Enrolment Status Page is now in place.
+
+We have established how provisioning progress should be displayed, how installation failures should be handled, and the initial conditions that must be satisfied before device use is permitted.
+
+But we have not yet defined how Windows should perform its corporate onboarding.
+
+Which join type should the device use?
+
+Should Olivia become a local administrator?
+
+Which devices should receive our corporate deployment configuration?
+
+These decisions belong to the **Windows Autopilot deployment profile.**
+
+While ESP governs the provisioning progress and blocking experience, the Autopilot deployment profile defines important aspects of how the device will be provisioned.
+
+That brings us to our next implementation stage.
+
+**Next: Windows Autopilot Deployment Profile — defining how our corporate Windows devices will be provisioned.**
 
 ---
 
-**Microsoft references:** [Set up the Enrollment Status Page](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page) · [User-driven Autopilot: Configure and assign ESP](https://learn.microsoft.com/en-us/autopilot/tutorial/user-driven/azure-ad-join-esp)
+**Microsoft references:** 
+- [Set up the Enrollment Status Page](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page) · 
+- [User-driven Autopilot: Configure and assign ESP](https://learn.microsoft.com/en-us/autopilot/tutorial/user-driven/azure-ad-join-esp)
