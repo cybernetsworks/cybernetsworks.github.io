@@ -7,42 +7,55 @@ order: 6
 description:
 ---
 
-We've put the cloud-side foundations in place.
+Our cloud-side preparation is complete.
 
-Our Intune administrator role, automatic enrollment settings, Enrollment Status Page, Autopilot deployment profile, and required application assignments are configured. We even returned to `WF-ESP-CORPORATE` to make **Company Portal our only selected ESP-blocking app**.
+We have configured our enrolment settings, Enrolment Status Page, Windows Autopilot deployment profile, and required application assignments.
 
-Now it's time to give those configurations a device to work with.
+Now it is time to give those configurations a device to work with.
 
-Instead of buying a physical laptop or running an Azure VM, I decided to use **Oracle VirtualBox** to build our first Windows 11 workstation locally. This gives us a repeatable lab without adding Azure compute costs.
+We will use Oracle VirtualBox to build our first Windows 11 Pro workstation locally, representing corporate asset WF-LT-001, intended for Olivia Carter.
 
-**Our target for this lesson:** create `WF-LT-001`, install Windows 11 Pro manually, and stop at the first Windows **Out-of-Box Experience (OOBE)** screen. We won't register the hardware or sign Olivia in just yet.
+**Our objective in this lesson is to install Windows 11 manually and preserve the initial Windows Out-of-Box Experience (OOBE) for corporate provisioning.**
 
-### 1. Meet Our First Pilot Workstation
+### 1. Prepare VirtualBox and the Windows 11 ISO
 
-We're treating the virtual machine as a standard corporate laptop assigned to **Olivia Carter, Finance Analyst**.
+Before creating our virtual machine, ensure that we have:
 
-| Item | Our decision |
-|---|---|
-| Asset identifier | `WF-LT-001` |
-| VirtualBox VM name | `WF-LT-001` |
-| Virtualization platform | Oracle VirtualBox on the local computer |
-| Guest OS | Windows 11 Pro, 64-bit |
-| Intended employee | Olivia Carter — Finance Analyst |
-| Intended deployment | User-driven Windows Autopilot, Microsoft Entra joined |
-| Intended management | Microsoft Intune |
+- A compatible host computer with sufficient processor, memory, and storage resources.
+- Oracle VirtualBox installed.
+- A Windows 11 x64 installation image.
+- Internet connectivity.
+- Appropriate Windows licensing.
 
-One naming distinction matters: **`WF-LT-001` is our VM name and asset identifier.** It doesn't automatically become the Windows computer hostname. We deliberately left **Apply device name template = No** in our Autopilot profile, so we'll inspect the actual Windows hostname after deployment.
-
-### 2. Prepare VirtualBox and the Windows 11 ISO
-
-I downloaded the software from the official sources:
+Download the required software from the official sources:
 
 - [Oracle VirtualBox](https://www.virtualbox.org/wiki/Downloads) for the computer hosting the VM.
 - [Microsoft Windows 11](https://www.microsoft.com/en-gb/software-download/windows11) for the Windows 11 x64 ISO.
 
-After installing VirtualBox, I opened **VirtualBox Manager** and selected **New**.
+On the Microsoft download page:
 
-For the initial machine definition, I used:
+1. Locate Download Windows 11 Disk Image (ISO) for x64 devices.
+2. Select the available Windows 11 ISO.
+3. Confirm the selection.
+4. Select your preferred product language. For our deployment, we will use English (United States).
+5. Select 64-bit Download.
+6. Save the ISO somewhere accessible on your host computer.
+
+For reference, the installation media used in our original Wire Finance lab was:
+
+```
+Windows11_Client_x64_en-us_26300_9457.iso
+```
+
+The ISO was approximately 8.43 GB.
+
+Your filename and Windows build may differ as Microsoft releases newer installation images. Use an appropriately licensed and supported Windows 11 image.
+
+### 2. Create Our Virtual Machine
+
+Open **Oracle VirtualBox Manager** and select **New.**
+
+Configure the initial virtual machine settings:
 
 | Option | Selection |
 |---|---|
@@ -50,121 +63,204 @@ For the initial machine definition, I used:
 | Operating system | Microsoft Windows |
 | Version | Windows 11 (64-bit) |
 | ISO image | The Windows 11 x64 ISO |
-| Unattended installation | **Skipped** |
+| Unattended installation | Skipped |
 
-**Skipping unattended installation was intentional.** VirtualBox can create a user account and complete parts of Windows setup automatically. That's convenient for ordinary testing, but not for our lab: we need to see the original OOBE so we can perform Autopilot registration before Olivia's first organizational sign-in.
+Remember that WF-LT-001 is our asset identifier and VirtualBox machine name. We will verify the actual Windows hostname after deployment.
 
-Depending on the VirtualBox version, the option might appear as **Skip Unattended Installation** or **Install OS Using Unattended Installation**. I made sure the unattended installation was disabled.
+**Why Are We Skipping Unattended Installation?**
+
+VirtualBox can automate Windows installation, including user account creation and other configuration activities.
+
+Although convenient for ordinary testing, this would interfere with the onboarding experience we intend to observe.
+
+We want Olivia's first organisational sign-in to occur during Windows Autopilot provisioning, not through an account configuration completed automatically by VirtualBox.
+
+Depending on the VirtualBox version, the option may appear as **Skip Unattended Installation or Install OS Using Unattended Installation.**
+
+Ensure that unattended installation is disabled before proceeding.
 
 ### 3. Configure the Virtual Hardware
 
-These are the resource values I used when creating `WF-LT-001`:
+Use the following configuration as our Wire Finance lab reference:
 
 | VirtualBox setting | Value used |
 |---|---|
-| Base memory | **6,725 MB** |
-| Processors | **3** |
-| Virtual hard disk | **80 GB**, `WF-LT-001.vdi` |
-| TPM type | **v2.0** |
-| EFI | **Enabled** |
-| Secure Boot | **Enabled** |
-| Graphics controller | **VBoxSVGA** |
-| Video memory | **128 MB** |
-| Network Adapter 1 | **Intel PRO/1000 MT Desktop — NAT** |
-| Network Adapter 2 | **Intel PRO/1000 MT Desktop — Bridged Adapter** |
+| Base memory | 6,725 MB |
+| Processors | 3 |
+| Boot order | Floppy, Optical, Hard Disk |
+| TPM type | v2.0 |
+| EFI | Enabled |
+| Secure Boot | Enabled |
+| Acceleration | Nested Pagging, Hyper-V Paravirtualization |
+| Graphics controller | VBoxSVGA |
+| Video memory | 128 MB |
+| Virtual hard disk | WF-LT-001.vdi |
+| Virtual disk capacity | 80 GB |
+| Storage controller | SATA |
+| SATA Port 0 | Virtual hard disk |
+| SATA Port 1 | Windows 11 ISO |
+| Network Adapter 1 | Intel PRO/1000 MT Desktop - NAT |
+| USB controller | xHCI |
+| Shared folders | None |
 
-![Actual VirtualBox configuration for the WF-LT-001 virtual machine]({{ '/assets/images/endpoint-management/wf-lt-001-virtualbox-configuration.png' | relative_url }})
+We need outbound connectivity for script installation, Autopilot registration, organisational authentication, Windows provisioning, and Intune enrolment.
 
-Before powering it on, I checked the important items in the VM's **Settings**:
+We will test connectivity during our registration walkthrough.
 
-1. **System:** Three processors, EFI and Secure Boot enabled, with virtual **TPM 2.0** configured.
-2. **Display:** `VBoxSVGA` graphics with **128 MB** video memory.
-3. **Storage:** `WF-LT-001.vdi` attached on **SATA Port 0**, and the Windows 11 ISO mounted as an optical drive on **SATA Port 1**.
-4. **Network:** Adapter 1 configured for **NAT**; Adapter 2 configured as a **Bridged Adapter** to the host wireless interface.
+Understanding TPM and Autopilot Deployment Modes
 
-#### Why Two Network Adapters?
+We have configured a virtual TPM 2.0 and enabled EFI and Secure Boot to support our Windows 11 environment.
 
-That's how I configured this VM, but **NAT alone is enough** for the first Wire Finance Autopilot lab. We primarily need outbound connectivity to Microsoft's services for script installation, Autopilot registration, Windows setup and Intune enrollment.
+However, Windows 11 hardware requirements and Windows Autopilot deployment-mode requirements are separate considerations.
 
-If you're following the project on your own machine, you can start with **Adapter 1 = NAT** and leave Adapter 2 disabled. The Bridged adapter was part of my lab configuration, **not an Autopilot requirement**. We will test connectivity when we register the device in Lesson 7.
+| Autopilot Deployment Mode | Suitable for our VM |
+|---|---|
+| User-driven | Yes |
+| Self-deploying | No |
+| Pre-provisioned deployment | No |
 
-I also kept the virtual hardware settings stable once the machine was ready. We'll capture its hardware identity in the next lesson, so changing virtual hardware afterwards could complicate device recognition.
+Self-deploying and pre-provisioned Autopilot deployments require supported physical-device TPM attestation and are not supported on virtual machines, even when a virtual TPM is present.
 
-#### Why TPM 2.0?
+Our user-driven deployment does not require that Autopilot TPM attestation process, making it suitable for this lab.
 
-Windows 11 expects a compatible virtual TPM and UEFI/Secure Boot capability. That is separate from the **Autopilot deployment mode**: our **user-driven** deployment works with a VM and doesn't require TPM attestation. **Self-deploying** and **pre-provisioned** Autopilot modes rely on physical-device TPM attestation, so we aren't using those modes here.
+This reinforces the deployment-mode decision we made when configuring WF_AP_CORPORATE_USER_DRIVEN.
+
+**Keep the Virtual Hardware Stable**
+
+During the next lesson, we will capture hardware-related identification information from this virtual machine and register it with Windows Autopilot.
+
+Avoid unnecessary changes to the virtual hardware after registration, particularly changes that could affect the device's hardware identity.
+
+This will help us maintain a consistent test endpoint throughout our deployment.
 
 ### 4. Install Windows 11 Pro Manually
 
-With the virtual hardware configured, I selected **`WF-LT-001` → Start** in VirtualBox Manager.
+With our virtual hardware configured and the installation ISO mounted, select:
 
-The VM booted from the mounted Windows 11 ISO and opened the normal Windows Setup screen.
+**WF-LT-001 → Start**
 
-![Windows 11 setup language selection inside the WF-LT-001 VM]({{ '/assets/images/endpoint-management/wf-lt-001-windows-setup-language.png' | relative_url }})
+The virtual machine should boot from the Windows installation image and display Windows Setup.
 
-Here's the installation sequence I followed:
+![Windows 11 setup language selection inside the WF-LT-001 VM]({{ '/assets/images/active-directory/wf-lt-001-windows-setup-language.png' | relative_url }})
 
-1. **Language and keyboard:** Select the installation language, regional format and keyboard options, then continue.
-2. **Start installation:** Choose **Install Windows 11** or **Install now**, depending on the installer screen.
-3. **Product key:** Supply an appropriate licence key if prompted. If Windows offers **I don't have a product key**, installation can continue, but valid activation rights still need to be addressed.
-4. **Edition:** Choose **Windows 11 Pro**, not Home. If the ISO or product key selects the edition automatically, confirm it's Pro.
-5. **Licence terms:** Read and accept the applicable terms.
-6. **Installation type:** Choose the clean/custom installation option rather than upgrading an existing Windows installation.
-7. **Disk:** Select the unallocated **80 GB virtual disk** and let Setup create the Windows partitions.
-8. **Installation:** Allow Windows to copy files, install and restart as needed.
+For our installation, we will use:
 
-The exact wording may vary with the Windows 11 installer version. What matters is that we're installing **Windows 11 Pro cleanly without completing account setup**.
+| Installation Setting | Value |
+|---|---|
+| Language to install | English (United States) |
+| Time and current format | English (United States) |
 
-I also left **VirtualBox Guest Additions** for later. They weren't needed for the initial Windows installation or Autopilot registration, and I wanted to keep this first setup straightforward.
+These operating system preferences are separate from the United Kingdom identity attributes and usage locations configured for our workforce in Microsoft Entra ID.
 
-### 5. Stop at the Windows OOBE Region Screen
+Proceed through Windows Setup:
 
-After Windows finished installing, it reached its **Out-of-Box Experience** and displayed the country/region prompt.
+Confirm the installation language, regional format, and keyboard preferences.
 
-![First Windows OOBE region screen in WF-LT-001]({{ '/assets/images/endpoint-management/wf-lt-001-oobe-region.png' | relative_url }})
+Select Install Windows 11 or Install now, depending on the installer version.
 
-**This is exactly where I stopped.**
+Supply an appropriate product key if prompted. If the installer offers I don't have a product key, installation can continue, but valid Windows licensing and activation requirements still apply.
 
-I didn't create a local user, sign in with a personal Microsoft account, or sign in as Olivia. We want her first work-account authentication—including Microsoft Authenticator setup—to happen during our **actual Autopilot deployment in Lesson 8**.
+Select Windows 11 Pro, not Windows 11 Home. If the installation media or product key automatically determines the edition, ensure that it is Pro.
 
-The next lesson will use this OOBE environment to open a command shell, retrieve the hardware identity and register the device in Windows Autopilot.
+Review and accept the applicable licence terms.
 
-For now, the machine's journey looks like this:
+Select the clean or custom installation option where presented.
+
+Select the unallocated 80 GB virtual disk and allow Windows Setup to create the required partitions.
+
+Allow Windows to install and restart as necessary.
+
+The exact wording and order of the installation screens may vary depending on the Windows version.
+
+Our objective is to install Windows 11 Pro without completing the employee account setup.
+
+We will also defer installing VirtualBox Guest Additions until after successful enrolment. They are not necessary for our initial Windows installation or Autopilot registration.
+
+### 5. Stop at the Windows Out-of-Box Experience
+
+Once Windows installation is complete, the virtual machine should reach its initial setup experience, known as the Out-of-Box Experience (OOBE).
+
+For our deployment, stop at the first country or region selection screen.
+
+![First Windows OOBE region screen in WF-LT-001]({{ '/assets/images/active-directory/wf-lt-001-oobe-region.png' | relative_url }})
+
+Do not continue through the normal Windows account setup.
+
+We will not:
+
+- Create a local user account.
+- Sign in with a personal Microsoft account.
+- Sign in using Olivia's organisational credentials.
+- Complete the remaining Windows setup process.
+
+Although our Microsoft environment is prepared, this virtual machine has not yet been registered with Windows Autopilot.
+
+We need to establish its corporate registration and confirm that the appropriate deployment profile has been assigned before proceeding with Olivia's onboarding.
+
+Preserving OOBE will allow us to observe her actual first organisational sign-in, password-change requirements, Microsoft Authenticator registration, and subsequent corporate provisioning experience.
+
+Our deployment journey now looks like this:
 
 ```text
-Microsoft environment and app assignments — READY
-                     ↓
-WF-LT-001 built in Oracle VirtualBox — DONE
-                     ↓
-Windows 11 Pro installed — DONE
-                     ↓
-Windows OOBE region screen — STOP HERE
-                     ↓
-Autopilot registration and Group Tag — LESSON 7
-                     ↓
-Verify device targeting and assigned profile — LESSON 7
-                     ↓
-Olivia's organizational sign-in — LESSON 8
+Microsoft environment prepared
+                ↓
+WF-LT-001 created in VirtualBox
+                ↓
+Windows 11 Pro installed
+                ↓
+Initial OOBE region screen
+             STOP HERE
+                ↓
+Autopilot registration — Lesson 7
+                ↓
+Corporate profile assignment validation
+                ↓
+Olivia's first sign-in — Lesson 8
 ```
 
 ### 6. Our VM-Build Checkpoint
 
-| Check | Result |
+Before moving forward, confirm that our virtual workstation has reached the intended preparation state.
+
+| Validation Check | Expected State |
 |---|---|
-| `WF-LT-001` created in VirtualBox | **Completed** |
-| 6,725 MB RAM, 3 CPUs, 80 GB virtual disk | **Configured** |
-| EFI, Secure Boot, TPM 2.0 | **Enabled** |
-| NAT and Bridged adapters | **Configured** |
-| Windows 11 Pro manual installation | **Completed** |
-| Unattended installation | **Skipped** |
-| First Windows OOBE region screen | **Reached** |
-| Autopilot hardware registration | **Not yet in our walkthrough** |
-| Entra join, Intune enrollment and first employee sign-in | **Not yet in our walkthrough** |
+| Virtual machine | WF-LT-001 |
+| Operating system | Windows 11 Pro |
+| Virtual hardware | Configured |
+| TPM 2.0, EFI and Secure Boot | Enabled |
+| Unattended installation | Skipped |
+| Windows installation | Completed |
+| Initial OOBE region screen | Reached |
+| VirtualBox Guest Additions | Deferred |
+| Windows Autopilot registration | Not yet performed |
+| Microsoft Entra join | Not yet performed |
+|Intune enrollment | Not yet performed |
+| Olivia's organisation sign-in | Not yet performed |
 
-We now have an actual Windows machine to test against the cloud configurations prepared in Lessons 1–5. But creating the VM doesn't register it in Autopilot or make it an Intune-managed device. Those steps are still ahead.
+We now have our first Windows workstation prepared for corporate provisioning.
 
-**Next: Windows Autopilot Registration and Troubleshooting — Lesson 7.** We'll use `Shift + F10` at OOBE, work through the PowerShell repository and Microsoft Graph authentication problems we encountered, register the VM with Group Tag `CORPORATE`, and check that `WF_AP_CORPORATE_USER_DRIVEN` is assigned before proceeding to Olivia's first sign-in.
+However, installing Windows does not register the device with Autopilot, establish its organisational identity, or bring it under Intune management.
+
+Those are our next implementation milestones.
+
+**Where This Takes Us**
+
+In the next lesson, we will use Shift + F10 from the Windows OOBE environment to open a command shell and begin preparing the device for Windows Autopilot registration.
+
+We will capture its hardware identity, work through any registration and authentication issues, and apply our CORPORATE Group Tag.
+
+Before proceeding with Olivia's first sign-in, we will verify:
+
+- Windows Autopilot registration.
+- Membership in SG-DEVICES-AUTOPILOT-CORPORATE.
+- Assignment of WF_AP_CORPORATE_USER_DRIVEN.
+
+**Next: Windows Autopilot Registration and Troubleshooting — connecting our first Windows workstation to the Wire Finance provisioning environment.**
 
 ---
 
-**Microsoft and Oracle references:** [Oracle VirtualBox: Create a VM and skip unattended installation](https://docs.oracle.com/en/virtualization/virtualbox/7.1/user/Introduction.html) · [Windows Autopilot scenarios on virtual machines](https://learn.microsoft.com/en-us/windows/deployment/windows-autopilot/demonstrate-deployment-on-vm) · [Windows Autopilot user-driven mode](https://learn.microsoft.com/en-us/autopilot/user-driven)
+**Microsoft and Oracle references:** 
+- [Oracle VirtualBox: Create a VM and skip unattended installation](https://docs.oracle.com/en/virtualization/virtualbox/7.1/user/Introduction.html) · 
+- [Windows Autopilot scenarios on virtual machines](https://learn.microsoft.com/en-us/windows/deployment/windows-autopilot/demonstrate-deployment-on-vm) · 
+- [Using Windows virtual machines with Microsoft Intune](https://learn.microsoft.com/en-us/intune/solutions/windows-virtual-machines)
+- [Windows Autopilot user-driven mode](https://learn.microsoft.com/en-us/autopilot/user-driven)

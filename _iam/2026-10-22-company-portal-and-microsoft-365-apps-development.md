@@ -7,184 +7,495 @@ order: 5
 description: 
 ---
 
-We've prepared our enrollment settings, created `WF-ESP-CORPORATE`, and assigned our user-driven Windows Autopilot profile.
+We have prepared our device-join and enrolment settings, established WF-ESP-CORPORATE, and assigned our corporate user-driven Windows Autopilot deployment profile.
 
-Now we're going to answer a practical question: **when Olivia receives her new workstation, which applications should arrive automatically?**
+But providing Olivia with a managed Windows device is only part of the onboarding process.
 
-For our first pilot, I chose two different application assignments. **Company Portal** is part of the device provisioning baseline; **Microsoft 365 Apps** follows our approved pilot users. We'll prepare both in Intune *before* building the Windows 11 VM.
+She also needs the applications required to perform her everyday responsibilities.
 
-### 1. Two Apps, Two Assignment Targets
+Our next question is therefore:
 
-| Application | Deployment type | Required assignment | ESP blocking? |
+When Olivia receives her corporate workstation, which applications should arrive automatically, and how should we deploy them?
+
+For our initial deployment, we will introduce two application configurations:
+
+- Company Portal as part of our corporate device provisioning baseline.
+- Microsoft 365 Apps as part of our pilot user's productivity environment.
+
+We will prepare both configurations in Intune before building our first Windows virtual machine.
+
+### 1. Understanding Our Application Deployment Approach
+
+Although both applications will be deployed through Microsoft Intune, we will target them differently.
+
+| Application | Deployment type | Required assignment | ESP blocking |
 |---|---|---|---|
-| **Company Portal** | Microsoft Store app (new), **System** install | `SG-DEVICES-AUTOPILOT-CORPORATE` (devices) | **Yes — selected blocking app** |
-| **Microsoft 365 Apps - Wire Finance Pilot** | Microsoft 365 Apps (Windows 10 and later) | `SG-PILOT-IDENTITY` (users) | **No** |
+| Company Portal | Microsoft Store app (new), System install | SG-DEVICES-AUTOPILOT-CORPORATE (devices) | Yes — selected blocking app |
+| Microsoft 365 Apps - Wire Finance Pilot | Microsoft 365 Apps (Windows 10 and later) | SG-PILOT-IDENTITY (users) | No |
 
-This distinction is deliberate. The corporate device should receive Company Portal, while each approved pilot employee should receive the productivity apps needed for everyday work.
+This distinction is deliberate. 
 
-**Required** means Intune should deploy an app automatically to the assigned population. It is not the same as **Available**, where users choose an app from Company Portal. We haven't published any self-service *Available* apps in this first baseline.
+Company Portal forms part of our corporate device baseline. We want it to be available on devices that go through our corporate Autopilot provisioning process.
+
+Microsoft 365 Apps, on the other hand, will be targeted at our approved pilot user.
+
+Although all eight Wire Finance employees have Microsoft 365 E5 licensing, only Olivia currently belongs to SG-PILOT-IDENTITY.
+
+The remaining seven employees will retain their Microsoft 365 service entitlements without receiving this particular Intune application assignment.
+
+This introduces an important distinction:
+
+**Licensing determines which services a user is entitled to use. Application assignments determine which software Intune is instructed to deploy.**
+
+Intune also provides different application assignment options:
+
+| Assignment Type | Purpose |
+|---|---|
+| Required | Intune attempts to install the application automatically for the targeted population. |
+| Available | Eligible users can choose to install the application through Company Portal. |
+| Uninstall | Intune attempts to remove the application where the application type and assignment support it. |
+
+For our initial application baseline, we will use Required assignments.
+
+We are not yet introducing self-service application deployments.
 
 ### 2. Create Company Portal in Microsoft Intune
 
-I opened the [Microsoft Intune admin center](https://intune.microsoft.com/) and navigated to:
+Company Portal provides employees with an interface through which they can interact with their organisation's managed application and device environment.
 
-**Apps → All apps → Create**
+As our endpoint implementation develops, employees will be able to use Company Portal to discover available applications, review device information, and perform supported self-service activities.
 
-In **Select app type**, I chose **Microsoft Store app (new)** and selected **Select**. On **App information**, I used **Search the Microsoft Store app (new)**, searched for **Company Portal**, selected the Microsoft-published result, and confirmed the selection.
+For now, we want to establish Company Portal as part of our corporate device provisioning baseline.
 
-The key values were:
+Open the [Microsoft Intune admin center](https://intune.microsoft.com/) and navigate to:
 
-| Field | Value used |
+```
+Apps
+  ↓
+All apps
+  ↓
+Create
+```
+
+Under **Select app type**, choose:
+
+**Microsoft Store app (new)**
+
+Select **Select** to continue.
+
+On the **App information** page:
+
+1. Select **Search the Microsoft Store app (new)**.
+2. Search for Company Portal.
+3. Select the application published by Microsoft Corporation.
+4. Confirm the selection.
+
+Review the populated application information and configure the following:
+
+| Field | Wire Finance Configuration |
 |---|---|
-| **Name** | `Company Portal` |
-| **Publisher** | Microsoft Corporation |
-| **Package identifier** | `9WZDNCRFJ3PZ` (populated by the Store picker) |
-| **Installer type** | UWP (populated automatically) |
-| **Install behavior** | **System** |
-| **Category** | No category selected |
-| **Show as a featured app** | No |
+| Name | Company Portal |
+| Publisher | Microsoft Corporation |
+| Package identifier | 9WZDNCRFJ3PZ (populated by the Store picker) |
+| Installer type | UWP (populated automatically) |
+| Install behavior | System |
+| Category | No category selected |
+| Show as a featured app | No |
 
-I kept the Store-provided description and other pre-populated app details. I didn't need to invent a download URL or upload an installer manually.
+The package identifier, installer type, description, and other application information should be populated through the Microsoft Store integration.
 
-![Company Portal app information with System install behavior selected]({{ '/assets/images/endpoint-management/company-portal-system-install.png' | relative_url }})
+We do not need to manually download or upload an installation package.
 
-**Why System?** Because we're assigning Company Portal to our corporate Autopilot **device group**. We want it installed as part of the managed-device setup rather than waiting for the employee to select it as a personal app.
+![Company Portal app information with System install behavior selected]({{ '/assets/images/active-directory/company-portal-system-install.png' | relative_url }})
+
+**Why Are We Selecting System?**
+
+Our objective is to deploy Company Portal as part of the corporate device provisioning process.
+
+Selecting System allows Company Portal to be installed in the device context, rather than depending on the employee initiating a personal application installation.
+
+This aligns with our decision to target the corporate Autopilot device population.
+
+Company Portal will therefore form part of our intended device baseline, regardless of which approved employee eventually uses that corporate device.
 
 ### 3. Assign Company Portal as Required
 
-I selected **Next**, continued through **Scope tags**, and opened **Assignments**.
+Select **Next**, review the **Scope tags** stage, and continue to Assignments.
 
-Under **Required**, I selected **Add group** and added:
+Under **Required**, select **Add group** and add:
 
-`SG-DEVICES-AUTOPILOT-CORPORATE`
+SG-DEVICES-AUTOPILOT-CORPORATE
 
-For this Required assignment, I used:
+Configure the assignment using the following settings:
 
 | Assignment option | Value |
 |---|---|
-| **Group mode** | Included |
-| **Group** | `SG-DEVICES-AUTOPILOT-CORPORATE` |
-| **Assignment filter** | None |
-| **Installation deadline** | **As soon as possible** |
-| **Restart grace period** | Disabled |
-| **Available for enrolled devices** | No assignment |
-| **Uninstall** | No assignment |
+| Group mode | Included |
+| Group | SG-DEVICES-AUTOPILOT-CORPORATE |
+| Assignment filter | None |
+| Installation deadline | As soon as possible |
+| Restart grace period | Disabled |
+| Available for enrolled devices | No assignment |
+| Uninstall | No assignment |
 
-![Company Portal Required assignment to the corporate Autopilot device group]({{ '/assets/images/endpoint-management/company-portal-required-assignment.png' | relative_url }})
+![Company Portal Required assignment to the corporate Autopilot device group]({{ '/assets/images/active-directory/company-portal-required-assignment.png' | relative_url }})
 
-I then selected **Next → Review + create → Create**. After creation, I could reopen it through:
+Select **Next** → **Review + create → Create**.
 
-**Apps → All apps → Company Portal → Properties → Assignments → Edit**
+Once the application has been created, return to:
 
-This is also where we'll verify or adjust its targeting if we change the pilot later.
+```
+Apps
+  ↓
+All apps
+  ↓
+Company Portal
+  ↓
+Properties
+  ↓
+Assignments
+```
 
-At this point, **the app and its assignment exist**, but we haven't deployed our VM. We're not claiming it has installed on a Windows device yet.
+Confirm that our corporate Autopilot device group appears under the Required assignment.
 
-![Company Portal Required assignment to the corporate Autopilot device group]({{ '/assets/images/endpoint-management/company-portal.png' | relative_url }})
+![Company Portal Required assignment to the corporate Autopilot device group]({{ '/assets/images/active-directory/company-portal.png' | relative_url }})
+
+Our intended application deployment relationship is now:
+
+```
+Company Portal
+      ↓
+Required assignment
+      ↓
+SG-DEVICES-AUTOPILOT-CORPORATE
+      ↓
+Corporate Autopilot devices
+```
+
+Notice that we are targeting our corporate provisioning population rather than assigning Company Portal directly to Olivia.
+
+The application and its assignment are now in place, but we have not yet built or registered our first Windows device.
+
+We will validate the actual installation during our Autopilot deployment.
 
 ### 4. Create Our Microsoft 365 Apps Baseline
 
-Next, I returned to **Apps → All apps → Create**.
+Company Portal provides an interface into our managed endpoint environment, but Olivia also needs the productivity applications required for her role as a Finance Analyst.
 
-From the app-type selector, I chose **Windows → Microsoft 365 Apps → Windows 10 and later** (the exact category layout can vary between Intune portal versions).
+Rather than asking her to install each application manually, we will prepare a managed Microsoft 365 Apps deployment through Intune.
 
-Under **App suite information**, I entered:
+Return to:
+
+```
+Apps
+  ↓
+All apps
+  ↓
+Create
+```
+
+From the application type selector, choose:
+
+**Microsoft 365 Apps → Windows 10 and later**
+
+Depending on the portal layout, this option may appear under the Windows application category.
+
+Under App suite information, configure the following:
 
 | Field | Value used |
 |---|---|
-| **Suite name** | `Microsoft 365 Apps - Wire Finance Pilot` |
-| **Description** | `Microsoft 365 Apps for Windows 10 and later` |
-| **Publisher** | Microsoft |
-| **Category** | Productivity |
-| **Featured app** | No |
+| Suite name | Microsoft 365 Apps - Wire Finance Pilot |
+| Description | Microsoft 365 Apps for Windows 10 and later |
+| Publisher | Microsoft |
+| Category | Productivity |
+| Featured app | No |
 
-![Microsoft 365 Apps suite information for the Wire Finance pilot]({{ '/assets/images/endpoint-management/m365-apps-suite-information.png' | relative_url }})
+![Microsoft 365 Apps suite information for the Wire Finance pilot]({{ '/assets/images/active-directory/m365-apps-suite-information.png' | relative_url }})
 
-For **Configure app suite**, I selected **Configuration designer** and chose these six apps:
+**Select Our Productivity Applications**
 
-- Word, Excel, PowerPoint and Outlook
-- OneNote and Teams
+Under **Configure app suite**, select **Configuration designer**.
 
-I left **Access**, **Publisher**, and **Skype for Business** out of the final selection.
+For our initial productivity baseline, select the following six applications:
 
-The remaining settings were:
+- Microsoft Word
+- Microsoft Excel
+- Microsoft PowerPoint
+- Microsoft Outlook
+- Microsoft OneNote
+- Microsoft Teams
 
-| Configuration | Value used |
+We will leave Access, Publisher, and Skype for Business unselected where these options are available.
+
+Our objective is to introduce the productivity applications required for our initial deployment rather than install every available Microsoft application.
+
+**Configure the Application Suite**
+
+Continue with the following settings:
+
+| Configuration | Wire Finanace Selection |
 |---|---|
-| **Architecture** | 64-bit |
-| **Default file format** | Office Open XML Format |
-| **Update channel** | **Current Channel** |
-| **Remove other versions** | Yes |
-| **Version to install** | Latest |
-| **Shared computer activation** | No |
-| **Accept Microsoft Software License Terms for users** | Yes |
-| **Install background service for Microsoft Search in Bing** | Yes (left enabled in this pilot) |
-| **Languages** | No additional language explicitly selected |
+| Architecture | 64-bit |
+| Default file format | Office Open XML Format |
+| Update channel | Current Channel |
+| Remove other versions | Yes |
+| Version to install | Latest |
+| Shared computer activation | No |
+| Accept Microsoft Software License Terms for users | Yes |
+| Install background service for Microsoft Search in Bing | Yes (left enabled in this pilot) |
+| Languages | No additional language explicitly selected |
 
-![Earlier Microsoft 365 Apps configuration before correcting the app selection and update channel]({{ '/assets/images/endpoint-management/m365-apps-initial-settings-before-correction.png' | relative_url }})
+![Earlier Microsoft 365 Apps configuration before correcting the app selection and update channel]({{ '/assets/images/active-directory/m365-apps-initial-settings-before-correction.png' | relative_url }})
+
+**Architecture — 64-bit**
+
+Our intended Windows 11 environment supports 64-bit applications. We will use the 64-bit Microsoft 365 Apps installation for this deployment.
+
+**Update channel — Current Channel**
+
+For our initial pilot, we want to evaluate the productivity applications using Microsoft's Current Channel.
+
+The update channel determines the feature-update release cadence for Microsoft 365 Apps.
+
+As our environment grows, we may introduce a more structured application update strategy based on organisational requirements.
+
+**Remove other versions — Yes**
+
+This setting helps address compatibility with existing MSI-based Office installations.
+
+Because we are preparing a fresh Windows 11 virtual machine, we do not expect an existing Office installation to be present.
+
+In an established production environment, however, we would assess the impact of removing existing Office versions before deploying this configuration.
+
+**Shared computer activation — No**
+
+Our first corporate workstation is intended for an individual employee.
+
+We are not establishing a shared workstation, Remote Desktop Services environment, or another shared-computer deployment scenario.
+
+For that reason, shared computer activation is not required for our initial implementation.
+
+**Additional languages**
+
+We are not introducing additional language requirements for this application baseline. The installation will use the applicable default language behaviour.
 
 ### 5. Assign Microsoft 365 Apps to Our Pilot Users
 
-On the **Assignments** step, I added the **Required** user group:
+Move to **Assignments.**
 
-`SG-PILOT-IDENTITY`
+Under **Required**, add:
 
-I didn't assign it to **All users**, and I didn't make it an Available or Uninstall app.
+SG-PILOT-IDENTITY
 
-![Microsoft 365 Apps Required assignment to SG-PILOT-IDENTITY]({{ '/assets/images/endpoint-management/m365-apps-required-assignment.png' | relative_url }})
+We will not assign this application suite to All users.
 
-I then selected **Next → Review + create → Create**.
+We will also leave the Available and Uninstall assignment categories unconfigured.
 
-To return to its configuration later, the route is:
+![Microsoft 365 Apps Required assignment to SG-PILOT-IDENTITY]({{ '/assets/images/active-directory/m365-apps-required-assignment.png' | relative_url }})
 
-**Apps → All apps → Microsoft 365 Apps - Wire Finance Pilot → Properties**
+Select **Next → Review + create → Create**.
 
-From there we can inspect the app configuration and use **Edit** on **Assignments** if we need to adjust the group targeting.
+Once the application suite has been created, return to:
 
-**Why target users rather than the Autopilot device group?** All eight approved pilot employees are covered by `SG-PILOT-IDENTITY`, and their Microsoft 365 E5 licences have already been assigned. The device-level Company Portal baseline and user-level productivity baseline can therefore be managed separately.
+```
+Apps
+  ↓
+All apps
+  ↓
+Microsoft 365 Apps - Wire Finance Pilot
+  ↓
+Properties
+```
 
-### 6. Finish the ESP: Block on Company Portal Only
+Review the application suite configuration and confirm that SG-PILOT-IDENTITY appears under its Required assignment.
 
-We're not quite finished. In Lesson 3, we created `WF-ESP-CORPORATE` with **All** required apps as the initial blocking choice, because Company Portal hadn't been created yet.
+**Why Are We Targeting a User Group?**
 
-Now it exists and has its Required device assignment. So I returned to:
+Company Portal is part of our corporate device baseline.
 
-**Devices → Device onboarding → Enrollment → Enrollment Status Page → WF-ESP-CORPORATE → Properties → Settings → Edit**
+Microsoft 365 Apps represents a productivity requirement associated with our approved pilot user.
 
-I left the main ESP settings unchanged—including the **60-minute** timeout and **Block device use until all apps and profiles are installed = Yes**—and updated the required-app selection:
+By keeping these assignments separate, we can expand or modify either deployment without unnecessarily changing the other.
 
-1. Find **Block device use until required apps are installed if they're assigned to the user/device**.
-2. Change **All** to **Selected**.
-3. Choose **Select apps**, search for **Company Portal**, select it, and confirm.
-4. Verify that the **Blocking apps** list contains **Company Portal only**.
-5. Set **Only fail selected blocking apps in technician phase** to **Yes**, matching our saved configuration. This option concerns Autopilot pre-provisioning; **we're using user-driven deployment**, not a technician pre-provisioning flow.
-6. Select **Review + save → Save**, then reopen the ESP settings to confirm the choice remains in place.
+At this stage, our application targeting looks like this:
 
-![Final Enrollment Status Page blocking app selection: Company Portal only]({{ '/assets/images/endpoint-management/esp-final-company-portal-blocker.png' | relative_url }})
+```
+Company Portal
+      ↓
+Required — device-based assignment
+      ↓
+SG-DEVICES-AUTOPILOT-CORPORATE
 
-**Important:** adding Company Portal to the blocking list doesn't deploy it. That's why we first created its **Required** assignment. And although Microsoft 365 Apps is also Required, we're **not** making the full Office suite an ESP-blocking app.
 
-That matters for this first pilot: Microsoft 365 Apps may continue installing after initial provisioning, and we don't want an Office installation to hold up the entire Windows OOBE experience. Microsoft also warns about possible installation-concurrency problems when Microsoft 365 Apps are tracked alongside certain Win32 installations during ESP.
+Microsoft 365 Apps
+      ↓
+Required — user-based assignment
+      ↓
+SG-PILOT-IDENTITY
+      ↓
+Olivia Carter
+```
 
-### 7. Our Application Readiness Checkpoint
+Olivia is currently the only employee receiving our pilot-targeted Microsoft 365 Apps assignment.
 
-Before building the VM, our cloud-side application configuration is now:
+The other seven employees remain licensed, but they are outside this particular deployment scope.
 
-| Check | Result |
+When we are ready to expand the productivity application rollout, we can review its targeting independently of our initial device provisioning baseline.
+
+### 6. Finalise Our Enrolment Status Page Configuration
+
+We have now created both application configurations, but there is one outstanding dependency from Lesson 3.
+
+When we initially created WF-ESP-CORPORATE, we selected **All** required applications as blocking applications because Company Portal did not yet exist in Intune.
+
+Now that Company Portal has been created and assigned, we can finalise our intended ESP configuration.
+
+Navigate to:
+
+```
+Devices
+   ↓
+Device onboarding
+   ↓
+Enrollment
+   ↓
+Enrollment Status Page
+   ↓
+WF-ESP-CORPORATE
+   ↓
+Properties
+   ↓
+Settings
+   ↓
+Edit
+```
+
+Leave our existing ESP settings unchanged, including:
+
+| Existing Setting | Value |
 |---|---|
-| Company Portal created as Microsoft Store app (new) | **Yes** |
-| Company Portal install behavior | **System** |
-| Company Portal Required assignment | **`SG-DEVICES-AUTOPILOT-CORPORATE`** |
-| Microsoft 365 Apps suite created | **Yes — six selected apps** |
-| Microsoft 365 Apps update channel | **Current Channel** |
-| Microsoft 365 Apps Required assignment | **`SG-PILOT-IDENTITY`** |
-| ESP required-app blocking | **Selected → Company Portal only** |
-| Device installation results | **Not yet tested in this walkthrough** |
+| Installation timeout | 60 minutes |
+| Show app and profile configuration progress | Yes |
+| Log collection and diagnostics | Yes |
+| Block device use until all apps and profiles are installed | Yes |
+| Allow users to reset device on error | No |
+| Allow users to use device on error | No |
 
-This gives us the assignments needed for the first deployment without jumping ahead and claiming that Olivia has reached the Windows desktop or installed any of these applications.
+Locate the setting:
 
-**Next: Building Our First Windows 11 Virtual Machine — Lesson 6.** We'll create `WF-LT-001` in Oracle VirtualBox, install Windows 11 Pro, and stop at the first OOBE screen before registering the VM with Windows Autopilot.
+**Block device use until required apps are installed if they're assigned to the user/device**
+
+Configure the following:
+
+1. Change **All** to **Selected**.
+2. Select **Select apps**.
+3. Search for and select **Company Portal**.
+4. Confirm the application selection.
+5. Verify that Company Portal is the only application in the Blocking apps list.
+6. Set **Only fail selected blocking apps in technician phase** to **Yes**.
+7. Select **Review + save → Save**.
+
+Reopen the ESP settings and confirm that the intended blocking application selection has been saved.
+
+![Final Enrollment Status Page blocking app selection: Company Portal only]({{ '/assets/images/active-directory/esp-final-company-portal-blocker.png' | relative_url }})
+
+**Understanding the Technician-Phase Setting**
+
+The **Only fail selected blocking apps in technician phase** setting relates to Windows Autopilot pre-provisioning.
+
+In that deployment approach, a technician can prepare certain aspects of a device before it is handed to the employee.
+
+Our current deployment uses the user-driven Autopilot approach, with pre-provisioning disabled.
+
+Although we have selected Yes to match our intended ESP configuration, we will not be exercising the technician phase during this deployment.
+
+**Why Are We Blocking Only on Company Portal?**
+
+Our objective is to establish a manageable initial provisioning experience without unnecessarily delaying Olivia's access to the Windows desktop.
+
+Company Portal is part of our essential corporate device baseline, so we want ESP to wait for its installation.
+
+Microsoft 365 Apps remains a Required application assignment, but we do not intend its complete installation to become a condition for leaving ESP.
+
+| Application | Required Assignment | ESP blocking |
+|---|---|---|
+| Company Portal | Yes | Yes |
+| Microsoft 365 Apps | Yes | No|
+
+Microsoft 365 Apps may continue installing after initial provisioning has completed.
+
+Microsoft also documents potential installation-concurrency issues when the native Microsoft 365 Apps deployment is tracked during ESP alongside certain Win32 application installations.
+
+Our selected blocking-app configuration avoids intentionally making the full Microsoft 365 Apps suite an ESP completion requirement.
+
+However, it does not guarantee that application installations cannot encounter other problems.
+
+We will observe the actual application deployment behaviour during Olivia's provisioning and post-deployment validation.
+
+Remember the distinction we established during Lesson 3:
+
+**A Required assignment instructs Intune to deploy an application. An ESP blocking-app selection determines whether ESP waits for that applicable application to install.**
+
+### 7. Validate Our Application Deployment Configuration
+
+Before building our first Windows device, review the application configurations and assignments we have established.
+
+| Validation Check | Expected Configuration |
+|---|---|
+| Company Portal application | Created |
+| Application type | Microsoft Store app (New) |
+| Company Portal install behavior | System |
+| Company Portal Required assignment | SG-DEVICES-AUTOPILOT-CORPORATE |
+| Microsoft 365 Apps suite | Created |
+| Selected productivity applications | Six |
+| Microsoft 365 Apps update channel | Current Channel |
+| Microsoft 365 Apps Required assignment | SG-PILOT-IDENTITY |
+| Current Microsoft 365 Apps pilot user | Olivia Carter |
+| ESP required-app blocking | Selected |
+| Selected blocking application | Company Portal only |
+| Actual application installation | Not yet validated |
+
+We have now completed our initial application deployment configuration and resolved the outstanding ESP dependency.
+
+However, we have not yet observed either application installing on a corporate Windows device.
+
+During post-deployment validation, we will examine the application installation status in Intune and verify the applications available on Olivia's workstation.
+
+**Our Cloud-Side Preparation Is Complete**
+
+Throughout the previous lessons, we have gradually established the components required for our first corporate Windows deployment.
+
+```
+Intune administrative-access configuration
+                  ↓
+Microsoft Entra device-join permissions
+                  ↓
+Automatic Intune MDM enrolment
+                  ↓
+Corporate Enrollment Status Page
+                  ↓
+Windows Autopilot deployment profile
+                  ↓
+Required application assignments
+                  ↓
+Final ESP blocking-app configuration
+                  ↓
+Ready to prepare our first Windows device
+```
+
+Until now, we have been preparing the environment that will manage and provision our corporate endpoint.
+
+It is now time to introduce the endpoint itself.
+
+We will build our first Windows 11 virtual machine in Oracle VirtualBox, associate it with our planned asset identifier WF-LT-001, and prepare it for Windows Autopilot registration.
+
+We will preserve the Windows Out-of-Box Experience rather than complete the normal personal device setup.
+
+**Next: Building Our First Windows 11 Virtual Machine — preparing Olivia Carter's first corporate endpoint.**
 
 ---
 
-**Microsoft references:** [Add the Windows Company Portal app](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-company-portal-autopilot) · [Deploy Microsoft 365 Apps to Windows](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-microsoft-365-windows) · [Configure the Enrollment Status Page](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page)
+**Microsoft references:** 
+- [Add the Windows Company Portal app](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-company-portal-autopilot) 
+- [Deploy Microsoft 365 Apps to Windows](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-microsoft-365-windows) 
+- [Configure the Enrollment Status Page](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page)

@@ -86,11 +86,8 @@ Throughout the implementation, we will keep asking the same question:
 That matters because implementation has a habit of introducing shortcuts.
 
 - A temporary permission becomes permanent.
-
 - A test account gets forgotten.
-
 - An administrator receives more access than originally intended.
-
 - A naming convention gets ignored because creating one object manually seems harmless.
 
 These small decisions are exactly how well-designed environments become difficult to manage and secure.

@@ -108,17 +108,17 @@ Use the following permission selection as our initial configuration reference:
 
 | Permission category | Allowed actions |
 |---|---|
-| **Managed devices** | Read, Update, Set primary user, View reports |
-| **Device configurations** | Read, Create, Update, Assign, View reports |
-| **Device compliance policies** | Read, Create, Update, Assign, View reports |
-| **Enrollment programs** | Read device, Read profile, Create profile, Update profile, Assign profile, Sync device |
-| **Mobile apps** | Read, Create, Update, Assign |
-| **Security baselines** | Read, Create, Update, Assign |
-| **Endpoint Detection and Response** | Read, Create, Update, Assign, View reports |
-| **Endpoint protection reports** | Read |
-| **Microsoft Defender ATP** | Read |
-| **Organization** | Read |
-| **Remote tasks** | Sync devices, Reboot now, Collect diagnostics, Windows Defender |
+| Managed devices | Read, Update, Set primary user, View reports |
+| Device configurations | Read, Create, Update, Assign, View reports |
+| Device compliance policies | Read, Create, Update, Assign, View reports |
+| Enrollment programs | Read device, Read profile, Create profile, Update profile, Assign profile, Sync device |
+| Mobile apps | Read, Create, Update, Assign |
+| Security baselines | Read, Create, Update, Assign |
+| Endpoint Detection and Response | Read, Create, Update, Assign, View reports |
+| Endpoint protection reports | Read |
+| Microsoft Defender ATP | Read |
+| Organization | Read |
+| Remote tasks | Sync devices, Reboot now, Collect diagnostics, Windows Defender |
 
 These permissions represent our initial role configuration, which we will refer to as version 1.
 
@@ -133,13 +133,9 @@ Similarly, an administrator responsible for application deployment may need to c
 For our initial role, we intend to exclude:
 
 - Device wipe, retire, and delete actions.
-
 - Retrieval of Windows LAPS passwords and other sensitive credentials.
-
 - Destructive Windows Autopilot device deletion.
-
 - Administration of Intune RBAC roles and role assignments.
-
 - Other unrelated or unnecessarily destructive permissions.
 
 Permissions that are not required for our intended responsibilities should remain disabled.
@@ -200,11 +196,11 @@ Configure the assignment using the following values:
 
 | Wizard stage | Configuration |
 |---|---|
-| **Basics** | Name: `WF-ASSIGN-INTUNE-ENDPOINT-ADMIN-PILOT` |
-| **Description** | Assign the custom endpoint-administrator role to approved Wire Finance administrators, initially scoped to Windows pilot devices. |
-| **Admin Groups** | Include `PAG-INTUNE-ENDPOINT-ADMIN` |
-| **Scope (Groups)** | Include `SG-DEVICES-WINDOWS-PILOT` |
-| **Scope tags** | `Default` |
+| Basics | Name: `WF-ASSIGN-INTUNE-ENDPOINT-ADMIN-PILOT` |
+| Description | Assign the custom endpoint-administrator role to approved Wire Finance administrators, initially scoped to Windows pilot devices. |
+| Admin Groups | Include `PAG-INTUNE-ENDPOINT-ADMIN` |
+| Scope (Groups) | Include `SG-DEVICES-WINDOWS-PILOT` |
+| Scope tags | `Default` |
 
 Review the configuration and create the assignment.
 
@@ -300,13 +296,9 @@ This is why our Default scope tag should not be treated as proof of complete adm
 When we reach effective permission testing, we will need to consider:
 
 - The administrator's Microsoft Entra roles.
-
 - All applicable Intune role assignments.
-
 - Scope group membership.
-
 - Scope tags and object visibility.
-
 - Existing policy and application assignments.
 
 For additional guidance, see Microsoft's [Intune RBAC assignment documentation](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/assign-role) and [scope-tag documentation](https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/scope-tags).
@@ -332,13 +324,9 @@ As a practical exercise, look for the administrative activity associated with cr
 Where the relevant event is available, examine:
 
 - The activity performed.
-
 - The administrator who initiated it.
-
 - The affected Intune resource.
-
 - The date and time.
-
 - The operation result.
 
 Microsoft Entra audit logs and Microsoft Intune audit logs provide visibility into different administrative activities.
@@ -373,13 +361,9 @@ Our custom role has been created, and its assignment has been reviewed to confir
 However, our administrative-access implementation still requires:
 
 - A complete action-by-action review of the saved role permissions.
-
 - Dedicated privileged identities and approved group membership.
-
 - Actual pilot devices within the management scope.
-
 - Practical testing of permitted and restricted administrative actions.
-
 - Privileged-access governance, including PIM where appropriate.
 
 We will return to these activities as the necessary identities, devices, and security controls become available.
