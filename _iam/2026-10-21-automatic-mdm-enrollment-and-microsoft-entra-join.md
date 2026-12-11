@@ -75,7 +75,7 @@ Use the following settings:
 | Groups | `SG-PILOT-IDENTITY` |
 | WIP/MAM user scope | None |
 | MDM terms of use URL | Leave at the portal-provided default |
-| MDM discovery URL** | Leave at the portal-provided default |
+| MDM discovery URL | Leave at the portal-provided default |
 | MDM compliance URL | Leave at the portal-provided default |
 
 To configure these settings:
@@ -93,6 +93,7 @@ Once the configuration has been saved, reopen the page and confirm that our inte
 **Why Are We Selecting Some?**
 
 The MDM user scope provides three options: 
+
 | Option | Behaviour |
 |---|---|
 | None | Automatic MDM enrolment is disabled for users. |
@@ -143,7 +144,7 @@ Configure the following:
 
 | Setting | Wire Finance configuration |
 |---|---|
-| Users may join devices to Microsoft Entra ID* | Selected |
+| Users may join devices to Microsoft Entra ID | Selected |
 | Selected users/groups | `SG-PILOT-IDENTITY` |
 
 To apply the configuration:

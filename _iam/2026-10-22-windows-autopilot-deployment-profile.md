@@ -258,7 +258,7 @@ Open the profile and review its saved properties.
 
 Confirm that the deployment mode, join type, user account type, device naming configuration, and group assignment match our intended design.
 
-![Saved Wire Finance Autopilot profile properties showing user-driven Entra join, Standard user, naming-template choice, and active corporate group assignment]({{ '/assets/images/endpoint-management/wf-ap-corporate-assign-confirmation.png' | relative_url }})
+![Saved Wire Finance Autopilot profile properties showing user-driven Entra join, Standard user, naming-template choice, and active corporate group assignment]({{ '/assets/images/active-directory/wf-ap-corporate-assign-confirmation.png' | relative_url }})
 
 There is an important distinction to understand here.
 
