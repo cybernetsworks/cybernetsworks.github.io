@@ -212,7 +212,7 @@ Our expected configuration is:
 | Excluded groups | None |
 | Scope tag | Default |
 
-![Saved ESP assignment showing SG-DEVICES-AUTOPILOT-CORPORATE as an active included group]({{ '/assets/images/endpoint-management/esp-assignment-confirmation.png' | relative_url }})
+![Saved ESP assignment showing SG-DEVICES-AUTOPILOT-CORPORATE as an active included group]({{ '/assets/images/active-directory/esp-assignment-confirmation.png' | relative_url }})
 
 **Why Are We Targeting This Device Group?**
 
