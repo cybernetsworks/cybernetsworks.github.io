@@ -43,7 +43,7 @@ One navigation detour was worth recording: **Endpoints** wasn't initially shown 
 
 We switched **Microsoft Intune connection** to **On**, selected **Save preferences** and returned to Intune. After refreshing, the connector status changed to **Available**, with a successful synchronisation timestamp.
 
-![Intune reports that the Defender for Endpoint connection is Available]({{ '/assets/images/endpoint-security/wf-edr-intune-connection-available.png' | relative_url }})
+![Intune reports that the Defender for Endpoint connection is Available]({{ '/assets/images/active-directory/wf-edr-intune-connection-available.png' | relative_url }})
 
 We left the additional toggles for **Defender security settings enforcement**, **Windows compliance integration** and mobile integration **Off**. Connecting the services does not require us to enable those broader controls or deploy EDR to every device.
 
@@ -70,7 +70,7 @@ Get-ItemProperty `
 
 This returned **no value**. That's compatible with an endpoint not yet onboarded, although an absent value by itself is not a complete diagnostic result.
 
-![PowerShell baseline before Microsoft Defender for Endpoint onboarding]({{ '/assets/images/endpoint-security/wf-edr-pre-onboarding-baseline.png' | relative_url }})
+![PowerShell baseline before Microsoft Defender for Endpoint onboarding]({{ '/assets/images/active-directory/wf-edr-pre-onboarding-baseline.png' | relative_url }})
 
 We didn't change service settings manually. We kept the results for a before-and-after comparison.
 
@@ -88,7 +88,7 @@ The configuration was deliberately simple:
 
 Selecting **Auto from connector** automatically populated the **Onboarding blob from Connector** field. We did not edit, export or publish its contents.
 
-![Intune EDR onboarding policy set to Auto from connector]({{ '/assets/images/endpoint-security/wf-edr-policy-auto-from-connector.png' | relative_url }})
+![Intune EDR onboarding policy set to Auto from connector]({{ '/assets/images/active-directory/wf-edr-policy-auto-from-connector.png' | relative_url }})
 
 For **Assignments**, we included only `SG-DEVICES-WINDOWS-PILOT`, used the `Default` scope tag and left exclusions empty. We reviewed the settings and created the policy.
 
@@ -108,11 +108,11 @@ The sync completed successfully. However, a completed device sync is not by itse
 | Not applicable | 0 |
 | In progress | 0 |
 
-![Intune EDR policy deployment status with one success and zero failures]({{ '/assets/images/endpoint-security/wf-edr-intune-policy-success.png' | relative_url }})
+![Intune EDR policy deployment status with one success and zero failures]({{ '/assets/images/active-directory/wf-edr-intune-policy-success.png' | relative_url }})
 
 The **EDR Onboarding Status** report also showed **1 of 1 Windows devices onboarded**. It listed `DESKTOP-QDSCPUK` as Intune-managed with a Defender sensor state of **Yes**.
 
-![Intune EDR Onboarding Status reports the pilot device as onboarded]({{ '/assets/images/endpoint-security/wf-edr-intune-onboarding-status.png' | relative_url }})
+![Intune EDR Onboarding Status reports the pilot device as onboarded]({{ '/assets/images/active-directory/wf-edr-intune-onboarding-status.png' | relative_url }})
 
 ### 6. Verify onboarding on Windows and in Defender
 
@@ -124,7 +124,7 @@ We repeated the same two PowerShell checks on the VM after policy delivery.
 | `Sense` startup type | Manual | **Automatic** |
 | `OnboardingState` | No value returned | **1** |
 
-![PowerShell showing the Sense service running and onboarding state equal to one]({{ '/assets/images/endpoint-security/wf-edr-local-sensor-onboarded.png' | relative_url }})
+![PowerShell showing the Sense service running and onboarding state equal to one]({{ '/assets/images/active-directory/wf-edr-local-sensor-onboarded.png' | relative_url }})
 
 We then opened **Microsoft Defender portal → Assets → Devices**, selected `desktop-qdscpuk` and reviewed its cloud details. The portal reported:
 
@@ -172,7 +172,7 @@ When we checked again, **the test event appeared**:
 | Command line | `"cmd.exe" /c "echo WF_EDR_TELEMETRY_CHECK"` |
 | Event timestamp shown | 3 November 2026, 12:59:33 AM |
 
-![Advanced Hunting result showing the harmless test command and parent process]({{ '/assets/images/endpoint-security/wf-edr-advanced-hunting-process-telemetry.png' | relative_url }})
+![Advanced Hunting result showing the harmless test command and parent process]({{ '/assets/images/active-directory/wf-edr-advanced-hunting-process-telemetry.png' | relative_url }})
 
 We also confirmed that newer device logs had started appearing.
 
@@ -196,7 +196,7 @@ Defender Antivirus identified the test signature and **prevented** the file. In 
 
 The alert story exposed helpful investigation context, including the process chain **`userinit.exe` → `explorer.exe` → `Notepad.exe` → `EICAR.txt`**.
 
-![Redacted Defender EICAR antivirus alert process tree]({{ '/assets/images/endpoint-security/wf-edr-eicar-alert-story-redacted.png' | relative_url }})
+![Redacted Defender EICAR antivirus alert process tree]({{ '/assets/images/active-directory/wf-edr-eicar-alert-story-redacted.png' | relative_url }})
 
 This distinction matters: **EICAR verified antivirus prevention and cloud alert reporting, not a dedicated behavioural EDR attack simulation.** The separate Advanced Hunting exercise verified process telemetry from the endpoint.
 
@@ -206,7 +206,7 @@ We intentionally generated this EICAR alert. Defender correctly recognised the t
 
 In the alert's management view, we selected **Informational, expected activity** and marked the alert **Resolved**.
 
-![Defender alert showing the resolved and expected-activity disposition]({{ '/assets/images/endpoint-security/wf-edr-eicar-alert-resolved-redacted.png' | relative_url }})
+![Defender alert showing the resolved and expected-activity disposition]({{ '/assets/images/active-directory/wf-edr-eicar-alert-resolved-redacted.png' | relative_url }})
 
 For the first time in this deployment journey, we had followed an endpoint test through **detection → investigation → classification → resolution**.
 

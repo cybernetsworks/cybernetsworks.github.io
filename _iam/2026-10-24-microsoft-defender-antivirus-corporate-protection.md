@@ -944,16 +944,10 @@ As with BitLocker and Microsoft Defender Antivirus, we will establish a separate
 **Microsoft references:** 
 - [Manage antivirus settings with endpoint security policies in Intune](https://learn.microsoft.com/en-us/intune/device-configuration/endpoint-security/antivirus)
 - [Windows Antivirus policy settings for Microsoft Defender Antivirus](https://learn.microsoft.com/en-us/intune/device-configuration/endpoint-security/ref-antivirus-defender-settings-windows)
-- [Configure Microsoft Defender Antivirus using Microsoft Intune]()
-
-Configure cloud-delivered protection
-
-Configure the cloud block timeout period
-
-Configure local administrator policy merge settings
-
-Defender Configuration Service Provider (CSP)
-
-Configure remediation for Microsoft Defender Antivirus detections
-
-Antivirus detection test using EICAR
+- [Configure Microsoft Defender Antivirus using Microsoft Intune](https://learn.microsoft.com/en-us/defender-endpoint/use-intune-config-manager-microsoft-defender-antivirus)
+- [Configure cloud-delivered protection](https://learn.microsoft.com/en-us/defender-endpoint/enable-cloud-protection-microsoft-defender-antivirus)
+- [Configure the cloud block timeout period](https://learn.microsoft.com/en-us/defender-endpoint/configure-cloud-block-timeout-period-microsoft-defender-antivirus)
+- [Configure local administrator policy merge settings](https://learn.microsoft.com/en-us/defender-endpoint/configure-local-policy-overrides-microsoft-defender-antivirus)
+- [Defender Configuration Service Provider (CSP)](https://learn.microsoft.com/en-us/windows/client-management/mdm/defender-csp)
+- [Configure remediation for Microsoft Defender Antivirus detections](https://learn.microsoft.com/en-us/defender-endpoint/configure-remediation-microsoft-defender-antivirus)
+- [Antivirus detection test using EICAR](https://learn.microsoft.com/en-us/defender-endpoint/validate-antimalware)
