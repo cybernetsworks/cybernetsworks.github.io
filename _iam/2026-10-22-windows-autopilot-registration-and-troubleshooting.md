@@ -111,29 +111,11 @@ Get-PSRepository
 # Confirm that the Autopilot script is available.
 Find-Script -Name Get-WindowsAutopilotInfo
 
+"if prompted to install NuGet provider or approve the expected PowerShell Gallery source, type "Yes" and press "Enter""
+
 # Install the script.
 Install-Script -Name Get-WindowsAutopilotInfo -Force
 ```
-
-# Use TLS 1.2 in the current Windows PowerShell session.
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-
-# Configure the execution policy for the current process.
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-
-# Register PowerShell Gallery only if it is missing.
-if (-not (Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue)) {
-    Register-PSRepository -Default
-}
-
-# Verify the registered repository.
-Get-PSRepository
-
-# Confirm that the Autopilot script is available.
-Find-Script -Name Get-WindowsAutopilotInfo
-
-# Install the script.
-Install-Script -Name Get-WindowsAutopilotInfo -Force
 
 If prompted to install the NuGet provider or approve the expected PowerShell Gallery source, review the prompt before proceeding.
 
@@ -175,6 +157,22 @@ Windows Autopilot supports different registration approaches.
 For example, we could capture the hardware hash into a CSV file and import that file through the Intune admin center.
 
 For our first Wire Finance deployment, however, we will use the direct online registration method.
+
+**To prevent error with powershell blocking script run the following code before final registration:**
+
+```
+Get-ExecutionPolicy -List
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+```
+
+**Disable Web Account Manager (WAM)**
+
+```
+Set-MgGraphOption -DisableLoginByWAM $true
+```
+
+**Register the device**
 
 Run the following command:
 
@@ -492,7 +490,7 @@ For our lab session, we used:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 ```
 
-Then reran the registration command:
+Then rerun the registration command:
 
 ```
 & "C:\Program Files\WindowsPowerShell\Scripts\Get-WindowsAutopilotInfo.ps1" -GroupTag CORPORATE -Online

@@ -123,7 +123,7 @@ The portal recommendation does not mean that SSPR has been configured or tested.
 
 ### 3. Resume the Windows Out-of-Box Experience
 
-IDuring our previous lesson, we restarted WF-LT-001 after confirming that its Autopilot deployment profile had been assigned.
+During our previous lesson, we restarted WF-LT-001 after confirming that its Autopilot deployment profile had been assigned.
 
 Return to Oracle VirtualBox and resume the virtual machine.
 
