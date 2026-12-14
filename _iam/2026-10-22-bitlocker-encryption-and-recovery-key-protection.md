@@ -128,6 +128,10 @@ Its readiness is also an important prerequisite for our intended silent encrypti
 
 **Examine the Existing Encryption State**
 
+```powershell
+manage-bde -status C:
+```
+
 Our initial endpoint checks produced the following results:
 
 | Check | Observed Result |
@@ -144,7 +148,7 @@ Our initial endpoint checks produced the following results:
 
 This introduces an important distinction.
 
-Our operating system drive was already encrypted, but BitLocker protection was not active.
+Our operating system drive was already encrypted, but BitLocker protection was not active. In some cases protection status would already be **On**
 
 Windows had prepared the encrypted volume without establishing the final TPM and recovery-password protectors.
 
@@ -466,6 +470,44 @@ We will not assign this policy to All devices or to SG-DEVICES-AUTOPILOT-CORPORA
 Our provisioning group identifies corporate Autopilot devices. Our Windows pilot device group deliberately identifies the endpoints approved to receive our initial security configurations.
 
 Select **Review + create**, review the settings and assignment, and select **Create**.
+
+**Initiate a Remote Device Synchronisation**
+
+We have now created our BitLocker policy and assigned it to our Windows pilot device group.
+
+However, creating and assigning a policy does not mean that the endpoint has immediately received and processed its configuration.
+
+Under normal enterprise operations, managed Windows endpoints automatically check in with Microsoft Intune at scheduled intervals.
+
+Waiting for the next automatic check-in could introduce unnecessary delays during our practical implementation. Since we want to configure, test and validate each security control within a reasonable timeframe, we will initiate a manual device synchronisation.
+
+From the Microsoft Intune admin center, navigate to:
+
+```text
+Devices
+   ↓
+All devices
+   ↓
+DESKTOP-QDSCPUK
+   ↓
+Sync
+```
+
+Select **Sync** and confirm the action if prompted.
+
+Ensure that our virtual machine is running and has an active internet connection.
+
+This action requests an immediate management check-in, rather than waiting for the next scheduled synchronisation. However, policy processing and reporting may still take some time.
+
+By initiating synchronisation remotely through Intune, we also demonstrate how our IT administrators can manage corporate endpoints without requiring physical access to an employee's workstation.
+
+In a production environment, administrators would not normally need to manually synchronise every device after creating a policy.
+
+For our controlled lab, however, this approach helps accelerate policy delivery and reduces unnecessary waiting between implementation and validation.
+
+Once the device has processed its applicable policies, we can proceed to verify the BitLocker policy deployment.
+
+Remember that a successful device synchronisation does not independently prove that our BitLocker policy has been successfully applied or that encryption protection is active.
 
 ### 7. Verify Policy Deployment in Intune
 
