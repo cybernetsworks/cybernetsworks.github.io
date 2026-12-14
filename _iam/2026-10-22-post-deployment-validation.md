@@ -89,7 +89,7 @@ Now that Olivia has completed provisioning, open the individual device record an
 
 Select the record for the VirtualBox device and inspect its Group Tag and profile assignment.
 
-![VirtualBox Autopilot record showing the CORPORATE group tag and assigned profile]({{ '/assets/images/endpoint-management/wf-autopilot-profile-assigned.png' | relative_url }})
+![VirtualBox Autopilot record showing the CORPORATE group tag and assigned profile]({{ '/assets/images/active-directory/wf-autopilot-profile-assigned.png' | relative_url }})
 
 The earlier screenshot confirms registration and profile assignment, but it does not directly show all the updated post-enrolment properties.
 
