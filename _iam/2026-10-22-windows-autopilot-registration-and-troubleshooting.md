@@ -166,18 +166,17 @@ Get-ExecutionPolicy -List
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 ```
 
-**Disable Web Account Manager (WAM)**
-
-```
-Set-MgGraphOption -DisableLoginByWAM $true
-```
-
 **Register the device**
 
 Run the following command:
 
 ```powershell
 & "C:\Program Files\WindowsPowerShell\Scripts\Get-WindowsAutopilotInfo.ps1" -GroupTag CORPORATE -Online
+```
+**If there is a notification about Web Account Manager (WAM) enabled, run the command below and re-register the device again**
+
+```
+Set-MgGraphOption -DisableLoginByWAM $true
 ```
 
 This is the full script path used successfully in our original Windows PowerShell environment.
